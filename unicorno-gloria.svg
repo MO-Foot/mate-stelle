@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Unicorno rosa con criniera arcobaleno (avatar di Gloria) -->
+  <!-- criniera: ciocche arcobaleno dietro la testa -->
+  <g stroke-linecap="round" fill="none" stroke-width="9">
+    <path d="M44 14 C26 16 18 30 22 46 C25 58 18 70 12 80" stroke="#ff4d6d"/>
+    <path d="M47 20 C32 24 27 36 30 50 C33 62 27 74 22 86" stroke="#ff9f1c"/>
+    <path d="M51 26 C39 30 35 41 38 54 C40 65 36 77 32 90" stroke="#ffd23f"/>
+    <path d="M55 31 C46 36 43 46 46 58 C48 68 45 80 42 92" stroke="#2ec4b6"/>
+    <path d="M59 36 C52 42 51 51 53 61 C55 70 53 81 51 92" stroke="#3a86ff"/>
+    <path d="M62 42 C58 48 58 56 60 64 C62 72 61 82 60 92" stroke="#8338ec"/>
+  </g>
+  <!-- collo e testa -->
+  <path d="M58 30 C70 26 82 32 88 46 C92 54 93 62 88 66 C84 70 77 68 72 64 C70 72 70 82 74 94 L50 94 C46 82 46 66 50 52 C52 42 53 34 58 30 Z" fill="#ff9ccf" stroke="#e2559b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- muso -->
+  <ellipse cx="84" cy="58" rx="9" ry="8" fill="#ffc2e2"/>
+  <circle cx="86" cy="56" r="1.6" fill="#e2559b"/>
+  <!-- orecchio -->
+  <path d="M60 30 L58 16 L68 27 Z" fill="#ff9ccf" stroke="#e2559b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- corno dorato -->
+  <path d="M68 27 L80 4 L74 30 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M70.5 22 L76.5 20 M72.5 15 L78 13" stroke="#e0a800" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- occhio chiuso sorridente e guancia -->
+  <path d="M68 44 Q72 48 76 44" fill="none" stroke="#5a2a4a" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M69 42 L67 39 M72 41.5 L72 38 M75 42 L77 39" stroke="#5a2a4a" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="74" cy="53" r="4" fill="#ff6fae" opacity=".55"/>
+  <!-- stellina -->
+  <path d="M90 14 l1.6 3.4 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#fff6b0" stroke="#ffd23f" stroke-width="1"/>
+</svg>
