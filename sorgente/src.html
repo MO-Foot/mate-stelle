@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mate Stelle · Minea e Gloria</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7b3fe4">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mate Stelle">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: una colonna centrata, tasti enormi per le dita di bambine di 8 anni; viola/rosa "pop" come fondo, giallo per le stelle. */
+:root{
+  --bg:#f6f0ff; --bg2:#ffe9f4; --card:#fff; --text:#2a1846; --muted:#6c5b8c; --line:#e5d9fb;
+  --pri:#7b3fe4; --pri-2:#efe6ff; --pink:#e83e8c; --pink-2:#ffe3ef; --star:#f5b400;
+  --ok:#1f9d55; --ok-2:#e3f7ea; --ko:#d63b3b; --ko-2:#fde8e8; --r:22px;
+  --f:"Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--f);color:var(--text);font-size:20px;line-height:1.35;
+  background:radial-gradient(circle at 10% 0%,var(--bg2),transparent 45%),radial-gradient(circle at 90% 100%,#e6f0ff,transparent 45%),var(--bg);
+  min-height:100vh;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left));
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;display:grid;gap:16px}
+h1,h2,h3{margin:0;line-height:1.1}
+h1{font-size:clamp(30px,7vw,44px);font-weight:800;color:var(--pri)}
+h2{font-size:28px;font-weight:800}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 6px 0 var(--line),0 10px 30px rgba(80,40,160,.08)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{background:var(--pri);color:#fff;font-weight:800;border-radius:18px;padding:12px 22px;min-height:56px;box-shadow:0 5px 0 #5622b5;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #5622b5}
+.btn.pink{background:var(--pink);box-shadow:0 5px 0 #b02066}
+.btn.ghost{background:var(--pri-2);color:var(--pri);box-shadow:0 5px 0 #d6c4fb}
+.btn.small{min-height:44px;padding:6px 14px;font-size:17px}
+.btn:disabled{opacity:.45}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:4px 14px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.back{font-weight:800;color:var(--pri);padding:8px 4px;min-height:48px}
+
+/* scelta profilo */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kid{border-radius:28px;padding:22px 10px;display:grid;justify-items:center;gap:6px;font-size:30px;font-weight:800;color:#fff;min-height:200px;align-content:center;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.kid .av{font-size:72px;line-height:1}
+.kid.minea{background:linear-gradient(160deg,#ff6fae,#c13ad6)}
+.kid.gloria{background:linear-gradient(160deg,#6aa8ff,#7b3fe4)}
+.kid small{font-size:18px;font-weight:600;opacity:.9}
+
+/* codice segreto */
+.pinbox{display:flex;justify-content:center;gap:12px;margin:8px 0 14px}
+.pinbox span{width:64px;height:64px;border-radius:18px;background:var(--pri-2);display:grid;place-items:center;font-size:38px}
+.pingrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pingrid button{font-size:44px;background:#fff;border-radius:20px;min-height:84px;box-shadow:0 5px 0 var(--line)}
+.pingrid button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+
+/* menu */
+.hello{display:flex;align-items:center;gap:14px}
+.hello .av{font-size:54px}
+.stars{font-size:24px}
+.bar{height:16px;background:var(--pri-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--star),#ff9f1a);border-radius:99px;transition:width .5s}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mi{background:#fff;border-radius:24px;padding:16px 12px;display:grid;justify-items:center;gap:2px;text-align:center;box-shadow:0 6px 0 var(--line);min-height:150px;align-content:center}
+.mi:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.mi .ic{font-size:46px;line-height:1.1}
+.mi b{font-size:22px}
+.mi span{font-size:16px;color:var(--muted);line-height:1.2}
+.mi.hot{background:linear-gradient(160deg,#fff6d6,#ffe1f0)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:6px 16px;font-weight:800;background:var(--pri-2);color:var(--pri);min-height:48px;min-width:64px;font-size:22px}
+.chip.on{background:var(--pri);color:#fff}
+.chip.sug{box-shadow:inset 0 0 0 3px var(--star)}
+
+/* gioco */
+.q{text-align:center;padding:26px 14px}
+.q .text{font-size:clamp(40px,11vw,64px);font-weight:800;letter-spacing:.02em;line-height:1.1}
+.q .story{font-size:22px;font-weight:600;text-align:left;margin-bottom:10px;line-height:1.35}
+.q .ans{display:inline-block;min-width:1.8em;border-bottom:6px solid var(--pri);color:var(--pri)}
+.q.ok .ans{color:var(--ok);border-color:var(--ok)}
+.q.ko .ans{color:var(--ko);border-color:var(--ko)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0 2px}
+.grp{display:flex;flex-wrap:wrap;width:min(96px,22vw);justify-content:center;gap:2px;background:var(--pri-2);border-radius:14px;padding:6px;font-size:20px;line-height:1}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{background:#fff;border-radius:18px;min-height:68px;font-size:34px;font-weight:800;box-shadow:0 5px 0 var(--line)}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.pad .go{background:var(--ok);color:#fff;box-shadow:0 5px 0 #157a40}
+.pad .del{background:var(--ko-2);color:var(--ko)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choices button{background:#fff;border-radius:20px;min-height:84px;font-size:40px;font-weight:800;box-shadow:0 5px 0 var(--line)}
+.fb{border-radius:18px;padding:12px 16px;font-weight:700;font-size:21px;text-align:center}
+.fb.ok{background:var(--ok-2);color:var(--ok)}
+.fb.ko{background:var(--ko-2);color:var(--ko)}
+.fb .help{display:block;font-weight:600;color:var(--text);font-size:19px;margin-top:4px}
+.prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.prog i{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.prog i.ok{background:var(--ok)} .prog i.ko{background:var(--ko)} .prog i.now{background:var(--pri);transform:scale(1.25)}
+.timer{font-size:28px;font-weight:800;color:var(--pink)}
+
+/* studio */
+.tab{display:grid;gap:6px}
+.tab div{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:6px 14px;font-size:24px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.tab div em{font-style:normal;color:var(--muted);font-size:16px;font-weight:600;text-align:right}
+.tab div.hide b{filter:blur(9px)}
+
+/* album */
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fig{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--line);display:grid;text-align:left}
+.fig img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--pri-2);display:block}
+.fig .cap{padding:6px 10px;font-size:15px;font-weight:700;line-height:1.2}
+.fig.locked{place-items:center;aspect-ratio:3/4.6;font-size:44px;background:repeating-linear-gradient(45deg,#f3ecff,#f3ecff 10px,#ebe0ff 10px,#ebe0ff 20px);color:#c4b0ee}
+.credit{font-size:12px;color:var(--muted);font-weight:600;line-height:1.25;padding:0 10px 8px}
+.credit a{color:var(--muted)}
+
+/* buste / premio */
+.overlay{position:fixed;inset:0;background:rgba(30,10,60,.72);display:grid;place-items:center;padding:16px;z-index:50}
+.reveal{background:#fff;border-radius:28px;padding:18px;max-width:420px;width:100%;text-align:center;display:grid;gap:12px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.reveal img{width:100%;max-height:52vh;object-fit:contain;border-radius:18px;background:var(--pri-2)}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pack{border-radius:20px;padding:14px 6px;color:#fff;font-weight:800;font-size:18px;display:grid;gap:4px;justify-items:center;min-height:150px;align-content:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.pack .ic{font-size:44px}
+.pack.katseye{background:linear-gradient(160deg,#ff5fa2,#8a2be2)}
+.pack.kpop{background:linear-gradient(160deg,#3ec6ff,#5b3fe4)}
+.pack.masha{background:linear-gradient(160deg,#ff8a3d,#e8416a)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* genitori */
+table{width:100%;border-collapse:collapse;font-size:17px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:700}
+.heat{display:grid;grid-template-columns:auto repeat(11,1fr);gap:3px;font-size:13px;font-weight:700;text-align:center}
+.heat span{border-radius:6px;padding:4px 0}
+input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid var(--line);border-radius:14px;padding:10px;width:100%}
+.foot{text-align:center;font-size:14px}
+.foot a{color:var(--muted)}
+/* gioco: colonna unica su telefono, tasti alti quanto lo schermo permette */
+.game{display:grid;gap:14px}.qcol{display:grid;gap:14px;align-content:start}
+.pad button{min-height:clamp(62px,9.5vh,96px)}
+/* tablet: tutto un po' più grande */
+@media (min-width:700px){body{font-size:22px}.wrap{max-width:860px}.q .text{font-size:72px}.mi{min-height:180px}.mi .ic{font-size:56px}.mi b{font-size:26px}.kid{min-height:260px;font-size:36px}.kid .av{font-size:96px}.pad button{font-size:40px}}
+/* tablet orizzontale (e computer): domanda a sinistra, tastiera a destra, senza scorrere */
+@media (min-width:900px) and (orientation:landscape){.wrap{max-width:1100px}.game{grid-template-columns:1.25fr 1fr;align-items:start}.q{min-height:300px;display:grid;align-content:center}.pad button{min-height:clamp(62px,15vh,110px)}.choices button{min-height:clamp(84px,22vh,140px)}}
+@media (max-width:420px){.packs{grid-template-columns:1fr}.pack{min-height:90px;grid-auto-flow:column;justify-content:center;gap:10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="confetti" id="confetti"></div>
+<script>
+/* ===== DATI ===== */
+const PREMI=/*PREMI*/[];
+PREMI.forEach((p,i)=>p.id=i);
+const THEMES={katseye:{n:'Katseye',ic:'💜'},kpop:{n:'K-pop',ic:'🎤'},masha:{n:'Masha e Orso',ic:'🐻'}};
+const KIDS={minea:{n:'Minea',av:'🦄'},gloria:{n:'Gloria',av:'🐱'}};
+const PIN_ICONS=['🐻','🎤','⭐','🍓','🌈','🐱','🦄','🍦','🎀'];
+const OPS=['x0','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10',':2',':3',':4',':5',':10'];
+const DEFAULT_OPS=['x0','x2','x4','x5',':2'];
+const STARS_PER_PACK=10;
+const FILE=(t,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(t)+(w?'?width='+w:'');
+const PAGE=t=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(t.replace(/ /g,'_'));
+
+/* ===== SALVATAGGIO (sul dispositivo) ===== */
+const KEY='mate-stelle-v1';
+let DB={kids:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&s.kids) DB=s;}catch(e){}
+function blank(){return {pin:null,stars:0,earned:0,opened:0,cards:[],facts:{},days:{},ops:[...DEFAULT_OPS],best:0,fav:null}}
+for(const k in KIDS) DB.kids[k]=Object.assign(blank(),DB.kids[k]||{});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+let ME=null; const K=()=>DB.kids[ME];
+const packsAvail=()=>Math.floor(K().earned/STARS_PER_PACK)-K().opened;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ===== UTIL ===== */
+const $=s=>document.querySelector(s);
+const R=n=>Math.floor(Math.random()*n);
+const pick=a=>a[R(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app=$('#app');
+let AC=null;
+function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;const notes=ok?[660,880,1320]:[300,220];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.2);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.22)})}catch(e){}}
+function confetti(n=70){const c=$('#confetti');const cols=['#ff5fa2','#7b3fe4','#f5b400','#3ec6ff','#1f9d55'];for(let i=0;i<n;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=pick(cols);e.style.animationDuration=(1.6+Math.random()*1.6)+'s';e.style.animationDelay=Math.random()*.4+'s';c.appendChild(e);setTimeout(()=>e.remove(),3800)}}
+
+/* ===== FATTI (tabelline) ===== */
+function factsFor(op){const n=+op.slice(1),out=[];
+  if(op[0]==='x'){for(let k=0;k<=10;k++) out.push({op,a:n,b:k,key:n+'x'+k});}
+  else{for(let k=0;k<=10;k++) out.push({op,a:n*k,b:n,key:(n*k)+':'+n});}
+  return out}
+function factStat(key){return K().facts[key]||{ok:0,ko:0,s:0}}
+function weight(f){const s=factStat(f.key);let w=1+s.ko*1.5-Math.min(s.s,6)*.15; if(s.ok+s.ko===0) w+=.6; return Math.max(.25,w)}
+function chooseFact(pool,avoid){let tot=0;const ws=pool.map(f=>{const w=f.key===avoid?0.01:weight(f);tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
+function record(key,ok){const s=Object.assign({ok:0,ko:0,s:0},K().facts[key]);if(ok){s.ok++;s.s++}else{s.ko++;s.s=0}K().facts[key]=s;const d=today();const day=K().days[d]||{ok:0,tot:0};day.tot++;if(ok)day.ok++;K().days[d]=day;save()}
+
+/* ===== DOMANDE ===== */
+const NAMES=()=>[KIDS[ME].n,'Masha','Orso','Daniela','Lara','Manon','Megan','Sophia','Yoonchae'];
+const OBJ=[['caramelle','🍬'],['fragole','🍓'],['stelline','⭐'],['palloncini','🎈'],['biscotti','🍪'],['fiori','🌸'],['mele','🍎'],['adesivi','💖']];
+const BOX=[['sacchetti','sacchetto'],['scatole','scatola'],['cestini','cestino'],['piatti','piatto']];
+function makeQ(f){
+  const mul=f.op[0]==='x', n=+f.op.slice(1);
+  let a=f.a,b=f.b,ans,html,kind,dots=null,help='';
+  if(mul){
+    ans=a*b; if(Math.random()<.5){[a,b]=[b,a]}
+    const r=Math.random();
+    const zeroOrOne=(f.a===0||f.b===0);
+    if(r<.14&&!zeroOrOne){ // fattore mancante
+      kind='miss'; html=Math.random()<.5?`${a} × <span class="ans">?</span> = ${ans}`:`<span class="ans">?</span> × ${b} = ${ans}`;
+      const missing=html.startsWith('<')?a:b; help=`${a} × ${b} = ${ans}`; return {html,ans:missing,help,f,kind,text:true};
+    }
+    if(r<.26&&n===2&&f.b>0){kind='dbl'; html=`Il doppio di <b>${f.b}</b> è <span class="ans">?</span>`; help=`${f.b} + ${f.b} = ${ans}`; return {html,ans,help,f,kind,small:true}}
+    if(r<.40&&f.b>=2&&f.b<=6&&f.a>=2&&n<=5){ // disegno a gruppi
+      kind='dots'; const o=pick(OBJ); dots={g:f.b,e:f.a,ic:o[1]};
+      html=`${f.b} gruppi da ${f.a} ${o[1]}<br>${f.b} × ${f.a} = <span class="ans">?</span>`;
+    }else if(r<.55&&f.b>1&&f.a>0){ // problema
+      kind='story'; const who=pick(NAMES()),o=pick(OBJ),bx=pick(BOX);
+      const st=pick([
+        `${who} ha ${f.b} ${bx[0]}. In ogni ${bx[1]} ci sono ${f.a} ${o[0]} ${o[1]}. Quante ${o[0]} in tutto?`,
+        `Al concerto delle Katseye ci sono ${f.b} file con ${f.a} bambine per fila. Quante bambine in tutto?`,
+        `Orso prepara ${f.a} vasetti di miele 🍯 al giorno per ${f.b} giorni. Quanti vasetti in tutto?`
+      ]);
+      html=`<div class="story">${st}</div>${f.b} × ${f.a} = <span class="ans">?</span>`;
+    }else{kind='plain'; html=`${a} × ${b} = <span class="ans">?</span>`}
+    if(f.a===0||f.b===0) help='Ogni numero per 0 fa 0!';
+    else if(f.a===1||f.b===1) help='Per 1 il numero resta uguale.';
+    else {const reps=Math.min(f.a,f.b),val=Math.max(f.a,f.b); help=reps<=6?Array(reps).fill(val).join(' + ')+' = '+ans:`${f.a} × ${f.b} = ${ans}`;}
+    return {html,ans,help,f,kind,dots,text:kind!=='story'};
+  }else{
+    ans=a/b; const r=Math.random();
+    if(n===2&&r<.3){kind='half'; html=`La metà di <b>${a}</b> è <span class="ans">?</span>`; help=`${ans} + ${ans} = ${a}`; return {html,ans,help,f,kind,small:true}}
+    if(r<.5&&a>0&&ans>0){kind='story'; const who=pick(NAMES()),o=pick(OBJ);
+      const st=b===2?`${who} divide ${a} ${o[0]} ${o[1]} in parti uguali con un'amica. Quante ne riceve ciascuna?`:`${who} mette ${a} ${o[0]} ${o[1]} in ${b} ${pick(BOX)[0]}, lo stesso numero in ognuno. Quante ne mette in ognuno?`;
+      html=`<div class="story">${st}</div>${a} : ${b} = <span class="ans">?</span>`;}
+    else{kind='plain'; html=`${a} : ${b} = <span class="ans">?</span>`}
+    help=a===0?`0 diviso qualsiasi numero fa 0.`:`Perché ${ans} × ${b} = ${a}`;
+    return {html,ans,help,f,kind};
+  }
+}
+function choicesFor(q){const s=new Set([q.ans]);const c=[q.ans+1,q.ans-1,q.ans+(q.f.op[0]==='x'?+q.f.op.slice(1)||2:1),q.ans-(+q.f.op.slice(1)||2),q.ans+10,q.ans*2,q.ans+2];for(const x of shuffle(c)){if(s.size>=4)break;if(x>=0&&x!==q.ans)s.add(x)}let k=3;while(s.size<4)s.add(q.ans+k++);return shuffle([...s])}
+
+/* ===== SCHERMATE ===== */
+let timerId=null;
+function clearTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function go(fn,...a){clearTimer();window.scrollTo(0,0);fn(...a)}
+
+function scrWho(){ME=null;
+  app.innerHTML=`<div style="text-align:center;margin-top:10px"><h1>Mate Stelle ⭐</h1><p class="muted" style="margin:4px 0 0">Chi si allena oggi?</p></div>
+  <div class="who">${Object.entries(KIDS).map(([k,v])=>`<button class="kid ${k}" data-k="${k}"><span class="av">${v.av}</span>${v.n}<small>⭐ ${DB.kids[k].stars}</small></button>`).join('')}</div>
+  <div class="foot"><button class="btn ghost small" id="b-par">👩‍👧‍👧 Area genitori</button></div>
+  <div class="foot"><button class="back" id="b-cred" style="font-size:14px;min-height:30px">Crediti delle foto (Wikimedia Commons)</button></div>`;
+  app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>{ME=b.dataset.k;go(scrPin)});
+  $('#b-par').onclick=()=>go(scrParentGate);
+  $('#b-cred').onclick=()=>go(scrCredits);
+}
+
+function scrPin(){
+  const setting=!K().pin; let first=null, cur=[];
+  const draw=(msg)=>{app.innerHTML=`<div class="top"><button class="back" id="bk">← Indietro</button></div>
+    <div class="card" style="text-align:center"><div style="font-size:60px">${KIDS[ME].av}</div><h2>${setting?(first?'Ripeti il codice':'Scegli il tuo codice segreto'):'Ciao '+KIDS[ME].n+'!'}</h2>
+    <p class="muted" style="margin:6px 0 0">${msg||(setting?'Tocca 3 disegni e ricordali bene!':'Tocca i tuoi 3 disegni segreti')}</p>
+    <div class="pinbox">${[0,1,2].map(i=>`<span>${cur[i]?'●':''}</span>`).join('')}</div>
+    <div class="pingrid">${PIN_ICONS.map(p=>`<button data-p="${p}">${p}</button>`).join('')}</div></div>`;
+    $('#bk').onclick=()=>go(scrWho);
+    app.querySelectorAll('.pingrid button').forEach(b=>b.onclick=()=>{cur.push(b.dataset.p);if(cur.length<3)return draw(msg);
+      const code=cur.join('');cur=[];
+      if(!setting){ if(code===K().pin) return go(scrHome);draw('Ops, non è giusto. Riprova!');$('.card').classList.add('shake');return}
+      if(!first){first=code;return draw()} if(code===first){K().pin=code;save();return go(scrHome)} first=null;draw('Non erano uguali. Ricominciamo!');});
+  }; draw();
+}
+
+function scrHome(){const k=K(),p=packsAvail(),inPack=k.earned%STARS_PER_PACK;
+  const ops=k.ops.length?k.ops:DEFAULT_OPS;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Esci</button><span class="pill stars">⭐ ${k.stars}</span></div>
+  <div class="card"><div class="hello"><span class="av">${KIDS[ME].av}</span><div style="flex:1"><h2>Ciao ${KIDS[ME].n}!</h2>
+  <div class="muted" style="font-size:17px">${p>0?`Hai <b>${p}</b> ${p===1?'busta':'buste'} di figurine da aprire! 🎁`:`Ancora <b>${STARS_PER_PACK-inPack}</b> ⭐ per la prossima busta di figurine`}</div>
+  <div class="bar" style="margin-top:6px"><i style="width:${p>0?100:inPack*100/STARS_PER_PACK}%"></i></div></div></div></div>
+  <div class="menu">
+    <button class="mi hot" id="m-play"><span class="ic">🚀</span><b>Allenamento</b><span>10 domande su ${ops.join(' ')}</span></button>
+    <button class="mi" id="m-time"><span class="ic">⏱️</span><b>Sfida 60 secondi</b><span>Record: ${k.best}</span></button>
+    <button class="mi" id="m-study"><span class="ic">📒</span><b>Studia le tabelline</b><span>Guarda e ripassa</span></button>
+    <button class="mi ${p>0?'hot':''}" id="m-album"><span class="ic">${p>0?'🎁':'🖼️'}</span><b>Le mie figurine</b><span>${k.cards.length} di ${PREMI.length}</span></button>
+  </div>
+  <div class="card"><div class="spread"><b>Cosa alleno?</b><span class="muted" style="font-size:15px">Quelle con ★ sono quelle della scuola</span></div>
+  <div class="chips" style="margin-top:8px">${OPS.map(o=>`<button class="chip ${k.ops.includes(o)?'on':''} ${DEFAULT_OPS.includes(o)?'sug':''}" data-o="${o}">${o.replace('x','×')}</button>`).join('')}</div></div>`;
+  $('#bk').onclick=()=>go(scrWho);
+  $('#m-play').onclick=()=>go(scrGame,'round');
+  $('#m-time').onclick=()=>go(scrGame,'time');
+  $('#m-study').onclick=()=>go(scrStudy,(k.ops[0]||'x2'));
+  $('#m-album').onclick=()=>go(scrAlbum);
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=k.ops.indexOf(o);if(i>=0){if(k.ops.length>1)k.ops.splice(i,1)}else k.ops.push(o);k.ops.sort((x,y)=>OPS.indexOf(x)-OPS.indexOf(y));save();scrHome()});
+}
+
+function scrGame(mode){
+  const k=K(), pool=(k.ops.length?k.ops:DEFAULT_OPS).flatMap(factsFor);
+  const N=10; let i=0,res=[],q=null,typed='',lock=false,last=null,gained=0,timeLeft=60,correct=0,retry=[];
+  const timed=mode==='time';
+  function next(){
+    if(!timed&&i>=N) return finish();
+    let f; if(retry.length&&Math.random()<.5){f=retry.shift()}else f=chooseFact(pool,last);
+    last=f.key; q=makeQ(f); typed=''; lock=false;
+    q.choice=!timed&&Math.random()<.3&&q.kind!=='miss'; draw();
+  }
+  function draw(fb){
+    const head=timed?`<span class="timer" id="tm">⏱️ ${timeLeft}s</span><span class="pill">✅ ${correct}</span>`:
+      `<div class="prog">${Array.from({length:N},(_,j)=>`<i class="${j<res.length?(res[j]?'ok':'ko'):(j===i?'now':'')}"></i>`).join('')}</div>`;
+    const shown=q.html.replace('<span class="ans">?</span>',`<span class="ans">${typed===''?'?':typed}</span>`);
+    const dots=q.dots?`<div class="dots">${Array.from({length:q.dots.g},()=>`<div class="grp">${q.dots.ic.repeat(q.dots.e)}</div>`).join('')}</div>`:'';
+    const input=fb?`<button class="btn pink" id="b-next" style="width:100%">${timed?'Avanti':'Avanti →'}</button>`:
+      q.choice?`<div class="choices">${choicesFor(q).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`:
+      `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">OK</button></div>`;
+    app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button>${head}</div>
+      <div class="game"><div class="qcol"><div class="card q ${fb?fb.cls:''}" ${q.small||q.kind==='story'?'style="padding-top:18px"':''}><div class="text" ${q.kind==='story'||q.small?'style="font-size:clamp(30px,8vw,44px)"':''}>${shown}</div>${dots}</div>
+      ${fb?`<div class="fb ${fb.cls}">${fb.msg}${fb.help?`<span class="help">${fb.help}</span>`:''}</div>`:''}</div>
+      <div class="icol">${input}</div></div>`;
+    $('#bk').onclick=()=>go(scrHome);
+    if(fb){$('#b-next').onclick=()=>{i++;next()};return}
+    app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));
+    app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{typed=b.dataset.c;check()});
+  }
+  function key(d){if(lock)return;if(d==='del'){typed=typed.slice(0,-1)}else if(d==='ok'){if(typed!=='')check();return}else if(typed.length<3){typed=(typed==='0'?'':typed)+d}
+    const a=app.querySelector('.q .ans');if(a)a.textContent=typed===''?'?':typed;}
+  function check(){if(lock)return;lock=true;const ok=+typed===q.ans;record(q.f.key,ok);res.push(ok);beep(ok);
+    if(ok){correct++;gained++;k.stars++;k.earned++;save()}else retry.push(q.f);
+    if(timed){ if(ok){i++;setTimeout(next,250);draw({cls:'ok',msg:'✓'});app.querySelector('#b-next')?.remove();}
+      else{draw({cls:'ko',msg:`Era ${q.ans}`,help:q.help});} return}
+    const praise=pick(['Bravissima! ⭐','Super! ⭐','Perfetto! ⭐','Wow, sei una star! ⭐','Giusto! ⭐']);
+    draw(ok?{cls:'ok',msg:praise}:{cls:'ko',msg:`Quasi! La risposta giusta è ${q.ans}`,help:q.help});
+    if(ok) setTimeout(()=>{if(res.length===i+1&&app.querySelector('#b-next')){i++;next()}},900);
+  }
+  function finish(){clearTimer();const ok=res.filter(Boolean).length;let bonus=0;
+    if(!timed&&ok===N){bonus=3}
+    if(timed){bonus=Math.floor(correct/5); if(correct>k.best){k.best=correct}}
+    k.stars+=bonus;k.earned+=bonus;save();
+    const p=packsAvail();
+    if(ok>=8||timed&&correct>=10) confetti();
+    app.innerHTML=`<div class="card" style="text-align:center;display:grid;gap:10px"><div style="font-size:64px">${ok===N||timed&&correct>=15?'🏆':ok>=7||timed&&correct>=8?'🌟':'💪'}</div>
+      <h2>${timed?`Hai fatto ${correct} giuste in 60 secondi!`:`${ok} giuste su ${N}!`}</h2>
+      <p style="margin:0">Hai guadagnato <b>${gained+bonus} ⭐</b>${bonus?` (bonus ${bonus} ⭐${timed?'':' per il percorso perfetto'})`:''}.</p>
+      ${timed&&correct>=k.best&&correct>0?'<p style="margin:0">🎉 Nuovo record!</p>':''}
+      ${p>0?`<button class="btn pink" id="b-open">🎁 Apri ${p===1?'la busta':'le buste'} di figurine (${p})</button>`:`<p class="muted" style="margin:0">Ancora ${STARS_PER_PACK-k.earned%STARS_PER_PACK} ⭐ per una nuova busta.</p>`}
+      <div class="row" style="justify-content:center"><button class="btn" id="b-again">Ancora!</button><button class="btn ghost" id="b-home">Menu</button></div></div>`;
+    $('#b-again').onclick=()=>go(scrGame,mode); $('#b-home').onclick=()=>go(scrHome);
+    const o=$('#b-open'); if(o) o.onclick=()=>go(scrAlbum,true);
+  }
+  if(timed){timerId=setInterval(()=>{timeLeft--;const t=$('#tm');if(t)t.textContent='⏱️ '+timeLeft+'s';if(timeLeft<=0)finish()},1000)}
+  document.onkeydown=e=>{if(!app.querySelector('.pad'))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')};
+  next();
+}
+
+function scrStudy(op){const n=+op.slice(1),mul=op[0]==='x';let hide=false;
+  const draw=()=>{const facts=factsFor(op);
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button><button class="btn ghost small" id="b-hide">${hide?'👀 Mostra':'🙈 Nascondi risultati'}</button></div>
+    <div class="chips">${OPS.map(o=>`<button class="chip ${o===op?'on':''}" data-o="${o}">${o.replace('x','×')}</button>`).join('')}</div>
+    <div class="card"><h2>${mul?'Tabellina del '+n:'Dividere per '+n}</h2><p class="muted" style="margin:4px 0 0;font-size:17px">${tip(op)}</p></div>
+    <div class="tab">${facts.map(f=>{const s=factStat(f.key);const mark=s.ko>s.ok&&s.ko>0?'🔁':s.s>=3?'✅':'';
+      return mul?`<div class="${hide?'hide':''}" data-r><span>${n} × ${f.b} = <b>${n*f.b}</b></span><em>${mark} ${f.b>0&&n>0&&f.b<=10?Array(f.b).fill(n).join('+').slice(0,26):''}</em></div>`
+                :`<div class="${hide?'hide':''}" data-r><span>${f.a} : ${n} = <b>${f.b?f.a/n:0}</b></span><em>${mark} perché ${f.a/n} × ${n} = ${f.a}</em></div>`}).join('')}</div>`;
+  $('#bk').onclick=()=>go(scrHome); $('#b-hide').onclick=()=>{hide=!hide;draw()};
+  app.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>r.classList.toggle('hide'));
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{op=b.dataset.o;draw()});};
+  draw();
+}
+function tip(op){return ({x0:'Qualsiasi numero per 0 fa sempre 0. Anche 0 × 1000 = 0!',x1:'Per 1 il numero non cambia.',x2:'Per 2 vuol dire fare il doppio: 7 × 2 = 7 + 7.',
+  x4:'Per 4 è il doppio del doppio: 6 × 2 = 12, e 12 × 2 = 24.',x5:'Per 5 i risultati finiscono sempre con 0 o con 5. È la metà di × 10!',x10:'Per 10 aggiungi uno zero: 7 × 10 = 70.',
+  x3:'Per 3: conta 3, 6, 9, 12…',':2':'Dividere per 2 vuol dire fare la metà: 16 : 2 = 8, perché 8 + 8 = 16.',':4':'Dividere per 4 è fare la metà della metà.',
+  ':5':'Per dividere per 5 pensa alla tabellina del 5 al contrario.',':10':'Per dividere per 10 togli lo zero: 70 : 10 = 7.'}[op])||'Tocca una riga per nascondere o mostrare il risultato, e prova a ricordarlo!'}
+
+function scrAlbum(openNow){const k=K();
+  const draw=()=>{const p=packsAvail();
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button><span class="pill">🖼️ ${k.cards.length} / ${PREMI.length}</span></div>
+    ${p>0?`<div class="card" style="display:grid;gap:10px"><h2>🎁 Hai ${p} ${p===1?'busta':'buste'} da aprire!</h2><p class="muted" style="margin:0">Scegli quale aprire:</p>
+      <div class="packs">${Object.entries(THEMES).map(([t,v])=>{const left=PREMI.filter(x=>x.th===t&&!k.cards.includes(x.id)).length;return `<button class="pack ${t}" data-t="${t}" ${left?'':'disabled style="opacity:.4"'}><span class="ic">${v.ic}</span>${v.n}<small style="font-weight:600">${left?left+' da trovare':'completo!'}</small></button>`}).join('')}</div></div>`:
+      `<div class="card"><b>Ogni ${STARS_PER_PACK} ⭐ ricevi una busta di figurine.</b> <span class="muted">Ancora ${STARS_PER_PACK-k.earned%STARS_PER_PACK} ⭐ per la prossima!</span></div>`}
+    ${Object.entries(THEMES).map(([t,v])=>{const all=PREMI.filter(x=>x.th===t);return `<h2>${v.ic} ${v.n} <span class="muted" style="font-size:18px">${all.filter(x=>k.cards.includes(x.id)).length}/${all.length}</span></h2>
+      <div class="album">${all.map(x=>k.cards.includes(x.id)?figure(x):`<div class="fig locked">?</div>`).join('')}</div>`}).join('')}`;
+  $('#bk').onclick=()=>go(scrHome);
+  app.querySelectorAll('.pack').forEach(b=>b.onclick=()=>openPack(b.dataset.t));
+  app.querySelectorAll('.fig[data-id]').forEach(f=>f.onclick=e=>{if(e.target.closest('a'))return;show(PREMI[+f.dataset.id],false)});};
+  function openPack(t){if(packsAvail()<1)return;const left=PREMI.filter(x=>x.th===t&&!k.cards.includes(x.id));if(!left.length)return;
+    const c=pick(left);k.cards.push(c.id);k.opened++;save();beep(true);confetti(90);show(c,true)}
+  function show(c,isNew){const o=document.createElement('div');o.className='overlay';
+    o.innerHTML=`<div class="reveal">${isNew?'<h2>Nuova figurina! ✨</h2>':''}<img src="${FILE(c.t,800)}" alt="${esc(c.g)}"><b style="font-size:24px">${esc(c.g)}</b>
+      <div class="credit" style="padding:0">Foto: ${esc(c.a)} · ${esc(c.l)} · <a href="${PAGE(c.t)}" target="_blank" rel="noopener">Wikimedia Commons</a></div><button class="btn">Bello! 😍</button></div>`;
+    document.body.appendChild(o); o.querySelector('button').onclick=()=>{o.remove();draw()}}
+  draw(); if(openNow===true&&packsAvail()>0) window.scrollTo(0,0);
+}
+function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy" src="${FILE(x.t,400)}" alt="${esc(x.g)}"><div class="cap">${esc(x.g)}</div><div class="credit">${esc(x.a)} · ${esc(x.l)} · <a href="${PAGE(x.t)}" target="_blank" rel="noopener">fonte</a></div></div>`}
+
+function scrCredits(){app.innerHTML=`<div class="top"><button class="back" id="bk">← Indietro</button></div>
+  <div class="card"><h2>Crediti delle foto</h2><p class="muted" style="font-size:16px">Tutte le immagini vengono da Wikimedia Commons e sono usate secondo la loro licenza libera (CC BY, CC BY-SA, CC0 o pubblico dominio). Le foto non sono modificate. Tocca un nome per vedere la pagina originale con la licenza completa.</p>
+  <table><tr><th>Figurina</th><th>Autore</th><th>Licenza</th></tr>${PREMI.map(p=>`<tr><td><a href="${PAGE(p.t)}" target="_blank" rel="noopener">${esc(p.g)}</a></td><td>${esc(p.a)}</td><td>${esc(p.l)}</td></tr>`).join('')}</table></div>`;
+  $('#bk').onclick=()=>go(ME?scrHome:scrWho)}
+
+/* ===== AREA GENITORI ===== */
+function scrParentGate(){const a=6+R(4),b=6+R(4);
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Indietro</button></div><div class="card" style="display:grid;gap:10px"><h2>Area genitori</h2>
+  <p style="margin:0">Per entrare: quanto fa <b>${a} × ${b} + ${a}</b>?</p><input type="text" inputmode="numeric" id="pg" autocomplete="off"><button class="btn" id="pgo">Entra</button></div>`;
+  $('#bk').onclick=()=>go(scrWho);
+  const tryIt=()=>{if(+$('#pg').value===a*b+a)go(scrParent);else $('.card').classList.add('shake')};
+  $('#pgo').onclick=tryIt; $('#pg').onkeydown=e=>{if(e.key==='Enter')tryIt()};
+}
+function scrParent(){
+  const stat=(k,op)=>{let ok=0,ko=0;factsFor(op).forEach(f=>{const s=DB.kids[k].facts[f.key];if(s){ok+=s.ok;ko+=s.ko}});return {ok,ko}};
+  const col=(s)=>{if(!s||s.ok+s.ko===0)return '#f1ecfa';const r=s.ok/(s.ok+s.ko);return r>=.9?'#bfeccf':r>=.7?'#fff0b3':'#ffc9c9'};
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Esci</button></div>
+  ${Object.entries(KIDS).map(([k,v])=>{const d=DB.kids[k];const days=Object.entries(d.days).sort().slice(-7);
+    const hard=Object.entries(d.facts).filter(([,s])=>s.ko>0).sort((x,y)=>(y[1].ko-y[1].s)-(x[1].ko-x[1].s)).slice(0,8);
+    return `<div class="card" style="display:grid;gap:10px"><h2>${v.av} ${v.n}</h2>
+    <div class="row" style="font-size:17px"><span class="pill">⭐ ${d.stars}</span><span class="pill">🖼️ ${d.cards.length}/${PREMI.length}</span><span class="pill">⏱️ record ${d.best}</span></div>
+    <table><tr><th>Tabellina</th><th>Giuste</th><th>Sbagliate</th><th>%</th></tr>${OPS.map(o=>{const s=stat(k,o);if(!s.ok&&!s.ko&&!d.ops.includes(o))return '';const t=s.ok+s.ko;return `<tr><td><b>${o.replace('x','×')}</b>${d.ops.includes(o)?' ●':''}</td><td>${s.ok}</td><td>${s.ko}</td><td>${t?Math.round(s.ok*100/t)+'%':'–'}</td></tr>`}).join('')}</table>
+    <div><b>Mappa per fatto</b> <span class="muted" style="font-size:14px">(verde = sicura, giallo = quasi, rosso = da ripassare)</span>
+    <div class="heat" style="margin-top:6px"><span></span>${Array.from({length:11},(_,i)=>`<span class="muted">${i}</span>`).join('')}
+    ${d.ops.map(o=>`<span style="text-align:right;padding-right:4px">${o.replace('x','×')}</span>`+factsFor(o).map(f=>`<span style="background:${col(d.facts[f.key])}" title="${f.key}">${o[0]==='x'?f.a*f.b:f.a/f.b}</span>`).join('')).join('')}</div></div>
+    <div><b>Da ripassare:</b> ${hard.length?hard.map(([key,s])=>`${key.replace('x',' × ').replace(':',' : ')} <span class="muted">(${s.ko}✗)</span>`).join(', '):'<span class="muted">niente, per ora!</span>'}</div>
+    <div><b>Ultimi giorni:</b> ${days.length?days.map(([dd,x])=>`${dd.slice(8)}/${dd.slice(5,7)}: ${x.ok}/${x.tot}`).join(' · '):'<span class="muted">nessun allenamento ancora</span>'}</div>
+    <div class="row"><button class="btn ghost small" data-pin="${k}">Cancella il codice segreto</button><button class="btn ghost small" data-st="${k}">+10 ⭐ regalo</button></div></div>`}).join('')}
+  <div class="card" style="display:grid;gap:10px"><h2>Copia di sicurezza</h2><p class="muted" style="margin:0;font-size:16px">I progressi sono salvati su questo dispositivo. Per spostarli su un altro tablet: copia il codice qui sotto e incollalo nell'altro dispositivo.</p>
+  <textarea id="bk-code" rows="3" readonly></textarea><div class="row"><button class="btn small" id="b-copy">Copia codice</button></div>
+  <textarea id="bk-in" rows="3" placeholder="Incolla qui un codice per caricarlo"></textarea><div class="row"><button class="btn pink small" id="b-load">Carica codice</button><span id="bk-msg" class="muted"></span></div></div>`;
+  $('#bk').onclick=()=>go(scrWho);
+  $('#bk-code').value=btoa(unescape(encodeURIComponent(JSON.stringify(DB))));
+  $('#b-copy').onclick=async()=>{$('#bk-code').select();try{await navigator.clipboard.writeText($('#bk-code').value);$('#bk-msg').textContent='Copiato!'}catch(e){document.execCommand('copy')}};
+  $('#b-load').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#bk-in').value.trim()))));if(!d.kids)throw 0;DB=d;for(const k in KIDS)DB.kids[k]=Object.assign(blank(),DB.kids[k]||{});save();$('#bk-msg').textContent='Caricato ✓';setTimeout(scrParent,600)}catch(e){$('#bk-msg').textContent='Codice non valido'}};
+  app.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{DB.kids[b.dataset.pin].pin=null;save();b.textContent='Fatto: al prossimo accesso ne sceglie uno nuovo'});
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const d=DB.kids[b.dataset.st];d.stars+=10;d.earned+=10;save();scrParent()});
+}
+
+scrWho();
+if('serviceWorker' in navigator && location.protocol==='https:' && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
