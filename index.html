@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-.avi{width:1.05em;height:1em;vertical-align:-.12em;display:inline-block}
+.avi{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block;margin:-.075em}
 html,body{margin:0;min-height:100%}
 body{font-family:var(--f);color:var(--text);font-size:20px;line-height:1.35;
   background:radial-gradient(circle at 10% 0%,var(--bg2),transparent 45%),radial-gradient(circle at 90% 100%,#e6f0ff,transparent 45%),var(--bg);
@@ -404,6 +404,7 @@ function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy
 
 function scrCredits(){app.innerHTML=`<div class="top"><button class="back" id="bk">← Indietro</button></div>
   <div class="card"><h2>Crediti delle foto</h2><p class="muted" style="font-size:16px">Tutte le immagini vengono da Wikimedia Commons e sono usate secondo la loro licenza libera (CC BY, CC BY-SA, CC0 o pubblico dominio). Le foto non sono modificate. Tocca un nome per vedere la pagina originale con la licenza completa.</p>
+  <p class="muted" style="font-size:16px">L'unicorno di Gloria è un disegno di <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Noto Emoji</a> (Google, licenza Apache 2.0) con i colori cambiati.</p>
   <table><tr><th>Figurina</th><th>Autore</th><th>Licenza</th></tr>${PREMI.map(p=>`<tr><td><a href="${PAGE(p.t)}" target="_blank" rel="noopener">${esc(p.g)}</a></td><td>${esc(p.a)}</td><td>${esc(p.l)}</td></tr>`).join('')}</table></div>`;
   $('#bk').onclick=()=>go(ME?scrHome:scrWho)}
 
