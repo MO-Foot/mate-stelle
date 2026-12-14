@@ -360,8 +360,8 @@ function scrGame(mode){
   next();
 }
 
-function scrStudy(op){const n=+op.slice(1),mul=op[0]==='x';let hide=false;
-  const draw=()=>{const facts=factsFor(op);
+function scrStudy(op){let hide=false;
+  const draw=()=>{const n=+op.slice(1),mul=op[0]==='x',facts=factsFor(op);
   app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button><button class="btn ghost small" id="b-hide">${hide?'👀 Mostra':'🙈 Nascondi risultati'}</button></div>
     <div class="chips">${OPS.map(o=>`<button class="chip ${o===op?'on':''}" data-o="${o}">${o.replace('x','×')}</button>`).join('')}</div>
     <div class="card"><h2>${mul?'Tabellina del '+n:'Dividere per '+n}</h2><p class="muted" style="margin:4px 0 0;font-size:17px">${tip(op)}</p></div>
