@@ -1,6 +1,6 @@
 /* Service Worker "Mate Stelle": l'app funziona anche senza internet.
    Quando aggiorni index.html cambia il numero di versione qui sotto. */
-const CACHE = "mate-stelle-v4";
+const CACHE = "mate-stelle-v5";
 const IMG_CACHE = "mate-stelle-img";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./favicon.svg", "./favicon-32.png", "./apple-touch-icon.png"];
 
@@ -27,7 +27,9 @@ self.addEventListener("fetch", e => {
     return;
   }
   // App e font: prova la rete, se manca usa la copia salvata.
-  e.respondWith(fetch(e.request).then(res => {
+  // Per i file dell'app chiedo sempre la versione nuova (senza cache del browser), così gli aggiornamenti arrivano subito.
+  const net = url.origin === location.origin ? fetch(url.href, { cache: "no-cache" }) : fetch(e.request);
+  e.respondWith(net.then(res => {
     if (res.ok && (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname))) {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
     }
