@@ -367,7 +367,7 @@ function scrGame(mode){
       `<div class="prog">${Array.from({length:N},(_,j)=>`<i class="${j<res.length?(res[j]?'ok':'ko'):(j===i?'now':'')}"></i>`).join('')}</div>`;
     const shown=q.html.replace('<span class="ans">?</span>',`<span class="ans">${typed===''?'?':typed}</span>`);
     const dots=q.dots?`<div class="dots">${Array.from({length:q.dots.g},()=>`<div class="grp">${q.dots.ic.repeat(q.dots.e)}</div>`).join('')}</div>`:'';
-    const input=fb?`<button class="btn pink" id="b-next" style="width:100%">${timed?'Avanti':'Avanti →'}</button>`:
+    const input=fb&&fb.cls==='ok'?'':fb?`<button class="btn pink" id="b-next" style="width:100%">${timed?'Avanti':'Avanti →'}</button>`:
       q.choice?`<div class="choices">${choicesFor(q).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`:
       `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">OK</button></div>`;
     app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button>${head}</div>
@@ -375,7 +375,7 @@ function scrGame(mode){
       ${fb?`<div class="fb ${fb.cls}">${fb.msg}${fb.help?`<span class="help">${fb.help}</span>`:''}</div>`:''}</div>
       <div class="icol">${input}</div></div>`;
     $('#bk').onclick=()=>go(mode==='miss'?scrExMenu:scrHome);
-    if(fb){$('#b-next').onclick=()=>{i++;next()};return}
+    if(fb){const nb=$('#b-next');if(nb)nb.onclick=()=>{i++;next()};return}
     app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));
     app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{typed=b.dataset.c;check()});
   }
@@ -383,11 +383,11 @@ function scrGame(mode){
     const a=app.querySelector('.q .ans');if(a)a.textContent=typed===''?'?':typed;}
   function check(){if(lock)return;lock=true;const ok=+typed===q.ans;record(q.f.key,ok);res.push(ok);beep(ok);
     if(ok){correct++;gained++;k.stars++;k.earned++;save()}else retry.push(q.f);
-    if(timed){ if(ok){i++;setTimeout(next,250);draw({cls:'ok',msg:'✓'});app.querySelector('#b-next')?.remove();}
+    if(timed){ if(ok){i++;setTimeout(next,250);draw({cls:'ok',msg:'✓'});}
       else{draw({cls:'ko',msg:`Era ${q.ans}`,help:q.help});} return}
     const praise=pick(['Bravissima! ⭐','Super! ⭐','Perfetto! ⭐','Wow, sei una star! ⭐','Giusto! ⭐']);
     draw(ok?{cls:'ok',msg:praise}:{cls:'ko',msg:`Quasi! La risposta giusta è ${q.ans}`,help:q.help});
-    if(ok) setTimeout(()=>{if(res.length===i+1&&app.querySelector('#b-next')){i++;next()}},900);
+    if(ok){const at=i;setTimeout(()=>{if(i===at&&res.length===i+1&&app.querySelector('.q.ok')){i++;next()}},900);}
   }
   function finish(){clearTimer();const ok=res.filter(Boolean).length;let bonus=0;
     if(!timed&&ok===N){bonus=3}
