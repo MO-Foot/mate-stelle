@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mate Stelle · Minea e Gloria</title>
 <link rel="manifest" href="manifest.json">
@@ -209,6 +210,18 @@ input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid va
 /* ===== DATI ===== */
 const PREMI=/*PREMI*/[];
 PREMI.forEach((p,i)=>p.id=i);
+/* figurine personali: foto caricate dai genitori, salvate SOLO su questo dispositivo (IndexedDB), mai online */
+let CUSTOM=[];
+let SITE_FOTO=[]; // foto personali messe nel repository (cartella foto-personali/), da usare solo col sito chiuso
+const ALL=()=>PREMI.concat(SITE_FOTO,CUSTOM);
+async function loadSiteFoto(){try{const r=await fetch('foto-personali/elenco.json',{cache:'no-cache'});if(!r.ok)return;const a=await r.json();
+  SITE_FOTO=(Array.isArray(a)?a:[]).filter(x=>x&&x.file&&THEMES[x.th]).map(x=>({id:'f:'+x.file,th:x.th,g:x.nome||x.file,local:'foto-personali/'+encodeURIComponent(x.file),custom:true,a:'',l:''}))}catch(e){}}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('mate-stelle-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('foto',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbAll(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('foto').objectStore('foto').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
+async function idbPut(x){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('foto','readwrite');t.objectStore('foto').put(x);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbDel(id){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('foto','readwrite');t.objectStore('foto').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function loadCustom(){try{CUSTOM=(await idbAll()).sort((a,b)=>a.ts-b.ts).map(x=>({id:x.id,th:x.th,g:x.g,local:x.data,custom:true,a:'',l:''}))}catch(e){CUSTOM=[]}}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=700,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 const THEMES={katseye:{n:'Katseye',ic:'💜'},kpop:{n:'K-pop',ic:'🎤'},masha:{n:'Masha e Orso',ic:'🐻'},bosco:{n:'Amici del bosco',ic:'🌲'}};
 const KIDS={minea:{n:'Minea',av:'🦄'},gloria:{n:'Gloria',av:'<img class="avi" src="unicorno-gloria.svg" alt="">'}};
 const PIN_ICONS=['🐻','🎤','⭐','🍓','🌈','🐱','🦄','🍦','🎀'];
@@ -339,7 +352,7 @@ function scrHome(){const k=K(),p=packsAvail(),inPack=k.earned%STARS_PER_PACK;
     <button class="mi" id="m-study"><span class="ic">📒</span><b>Studia le tabelline</b><span>Guarda e ripassa</span></button>
     <button class="mi" id="m-ex"><span class="ic">🧩</span><b>Esercizi</b><span>Collega, numero mancante, completa</span></button>
     <button class="mi" id="m-games"><span class="ic">🎮</span><b>Giochi</b><span>Memory e bolle dell'unicorno</span></button>
-    <button class="mi ${p>0?'hot':''}" id="m-album"><span class="ic">${p>0?'🎁':'🖼️'}</span><b>Le mie figurine</b><span>${k.cards.length} di ${PREMI.length}</span></button>
+    <button class="mi ${p>0?'hot':''}" id="m-album"><span class="ic">${p>0?'🎁':'🖼️'}</span><b>Le mie figurine</b><span>${k.cards.length} di ${ALL().length}</span></button>
     <button class="mi" id="m-dipl" style="grid-column:1/-1;min-height:110px;background:linear-gradient(160deg,#fff6d6,#fff)"><span class="ic">🎓</span><b>I miei diplomi</b><span>${Object.keys(k.dipl||{}).length} diplomi · fai il test e vinci una busta!</span></button>
   </div>
   <div class="card"><div class="spread"><b>Cosa alleno?</b><span class="muted" style="font-size:15px">Quelle con ★ sono quelle della scuola</span></div>
@@ -432,24 +445,24 @@ function tip(op){return ({x0:'Qualsiasi numero per 0 fa sempre 0. Anche 0 × 100
 
 function scrAlbum(openNow){const k=K();
   const draw=()=>{const p=packsAvail();
-  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button><span class="pill">🖼️ ${k.cards.length} / ${PREMI.length}</span></div>
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button><span class="pill">🖼️ ${k.cards.length} / ${ALL().length}</span></div>
     ${p>0?`<div class="card" style="display:grid;gap:10px"><h2>🎁 Hai ${p} ${p===1?'busta':'buste'} da aprire!</h2><p class="muted" style="margin:0">Scegli quale aprire:</p>
-      <div class="packs">${Object.entries(THEMES).map(([t,v])=>{const left=PREMI.filter(x=>x.th===t&&!k.cards.includes(x.id)).length;return `<button class="pack ${t}" data-t="${t}" ${left?'':'disabled style="opacity:.4"'}><span class="ic">${v.ic}</span>${v.n}<small style="font-weight:600">${left?left+' da trovare':'completo!'}</small></button>`}).join('')}</div></div>`:
+      <div class="packs">${Object.entries(THEMES).map(([t,v])=>{const left=ALL().filter(x=>x.th===t&&!k.cards.includes(x.id)).length;return `<button class="pack ${t}" data-t="${t}" ${left?'':'disabled style="opacity:.4"'}><span class="ic">${v.ic}</span>${v.n}<small style="font-weight:600">${left?left+' da trovare':'completo!'}</small></button>`}).join('')}</div></div>`:
       `<div class="card"><b>Ogni ${STARS_PER_PACK} ⭐ ricevi una busta di figurine.</b> <span class="muted">Ancora ${STARS_PER_PACK-k.earned%STARS_PER_PACK} ⭐ per la prossima!</span></div>`}
-    ${Object.entries(THEMES).map(([t,v])=>{const all=PREMI.filter(x=>x.th===t);return `<h2>${v.ic} ${v.n} <span class="muted" style="font-size:18px">${all.filter(x=>k.cards.includes(x.id)).length}/${all.length}</span></h2>
+    ${Object.entries(THEMES).map(([t,v])=>{const all=ALL().filter(x=>x.th===t);return `<h2>${v.ic} ${v.n} <span class="muted" style="font-size:18px">${all.filter(x=>k.cards.includes(x.id)).length}/${all.length}</span></h2>
       <div class="album">${all.map(x=>k.cards.includes(x.id)?figure(x):`<div class="fig locked">?</div>`).join('')}</div>`}).join('')}`;
   $('#bk').onclick=()=>go(scrHome);
   app.querySelectorAll('.pack').forEach(b=>b.onclick=()=>openPack(b.dataset.t));
-  app.querySelectorAll('.fig[data-id]').forEach(f=>f.onclick=e=>{if(e.target.closest('a'))return;show(PREMI[+f.dataset.id],false)});};
-  function openPack(t){if(packsAvail()<1)return;const left=PREMI.filter(x=>x.th===t&&!k.cards.includes(x.id));if(!left.length)return;
+  app.querySelectorAll('.fig[data-id]').forEach(f=>f.onclick=e=>{if(e.target.closest('a'))return;show(ALL().find(x=>String(x.id)===f.dataset.id),false)});};
+  function openPack(t){if(packsAvail()<1)return;const left=ALL().filter(x=>x.th===t&&!k.cards.includes(x.id));if(!left.length)return;
     const c=pick(left);k.cards.push(c.id);k.opened++;save();beep(true);confetti(90);show(c,true)}
   function show(c,isNew){const o=document.createElement('div');o.className='overlay';
     o.innerHTML=`<div class="reveal">${isNew?'<h2>Nuova figurina! ✨</h2>':''}<img src="${IMG(c,800)}" alt="${esc(c.g)}"><b style="font-size:24px">${esc(c.g)}</b>
-      <div class="credit" style="padding:0">${c.local?'Disegno originale di Mate Stelle':`Foto: ${esc(c.a)} · ${esc(c.l)} · ${SRC(c)}`}</div><button class="btn">Bello! 😍</button></div>`;
+      <div class="credit" style="padding:0">${c.custom?'Foto personale':c.local?'Disegno originale di Mate Stelle':`Foto: ${esc(c.a)} · ${esc(c.l)} · ${SRC(c)}`}</div><button class="btn">Bello! 😍</button></div>`;
     document.body.appendChild(o); o.querySelector('button').onclick=()=>{o.remove();draw()}}
   draw(); if(openNow===true&&packsAvail()>0) window.scrollTo(0,0);
 }
-function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy" src="${IMG(x,400)}" alt="${esc(x.g)}"><div class="cap">${esc(x.g)}</div><div class="credit">${x.local?'Disegno originale':`${esc(x.a)} · ${esc(x.l)} · <a href="${PAGE(x.t)}" target="_blank" rel="noopener">fonte</a>`}</div></div>`}
+function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy" src="${IMG(x,400)}" alt="${esc(x.g)}"><div class="cap">${esc(x.g)}</div><div class="credit">${x.custom?'Foto personale':x.local?'Disegno originale':`${esc(x.a)} · ${esc(x.l)} · <a href="${PAGE(x.t)}" target="_blank" rel="noopener">fonte</a>`}</div></div>`}
 
 /* ===== ESERCIZI (ispirati ai fogli di lavoro) ===== */
 function makeMiss(f){const mul=f.op[0]==='x';
@@ -651,7 +664,7 @@ function scrParent(){
   ${Object.entries(KIDS).map(([k,v])=>{const d=DB.kids[k];const days=Object.entries(d.days).sort().slice(-7);
     const hard=Object.entries(d.facts).filter(([,s])=>s.ko>0).sort((x,y)=>(y[1].ko-y[1].s)-(x[1].ko-x[1].s)).slice(0,8);
     return `<div class="card" style="display:grid;gap:10px"><h2>${v.av} ${v.n}</h2>
-    <div class="row" style="font-size:17px"><span class="pill">⭐ ${d.stars}</span><span class="pill">🖼️ ${d.cards.length}/${PREMI.length}</span><span class="pill">⏱️ record ${d.best}</span><span class="pill">🎓 ${Object.entries(d.dipl||{}).map(([o,x])=>(o==='scuola'?'Grande':o.replace('x','×'))+(x.lvl==='oro'?'🥇':'🥈')).join(' ')||'nessun diploma'}</span></div>
+    <div class="row" style="font-size:17px"><span class="pill">⭐ ${d.stars}</span><span class="pill">🖼️ ${d.cards.length}/${ALL().length}</span><span class="pill">⏱️ record ${d.best}</span><span class="pill">🎓 ${Object.entries(d.dipl||{}).map(([o,x])=>(o==='scuola'?'Grande':o.replace('x','×'))+(x.lvl==='oro'?'🥇':'🥈')).join(' ')||'nessun diploma'}</span></div>
     <table><tr><th>Tabellina</th><th>Giuste</th><th>Sbagliate</th><th>%</th></tr>${OPS.map(o=>{const s=stat(k,o);if(!s.ok&&!s.ko&&!d.ops.includes(o))return '';const t=s.ok+s.ko;return `<tr><td><b>${o.replace('x','×')}</b>${d.ops.includes(o)?' ●':''}</td><td>${s.ok}</td><td>${s.ko}</td><td>${t?Math.round(s.ok*100/t)+'%':'–'}</td></tr>`}).join('')}</table>
     <div><b>Mappa per fatto</b> <span class="muted" style="font-size:14px">(verde = sicura, giallo = quasi, rosso = da ripassare)</span>
     <div class="heat" style="margin-top:6px"><span></span>${Array.from({length:11},(_,i)=>`<span class="muted">${i}</span>`).join('')}
@@ -659,6 +672,12 @@ function scrParent(){
     <div><b>Da ripassare:</b> ${hard.length?hard.map(([key,s])=>`${key.replace('x',' × ').replace(':',' : ')} <span class="muted">(${s.ko}✗)</span>`).join(', '):'<span class="muted">niente, per ora!</span>'}</div>
     <div><b>Ultimi giorni:</b> ${days.length?days.map(([dd,x])=>`${dd.slice(8)}/${dd.slice(5,7)}: ${x.ok}/${x.tot}`).join(' · '):'<span class="muted">nessun allenamento ancora</span>'}</div>
     <div class="row"><button class="btn ghost small" data-pin="${k}">Cancella il codice segreto</button><button class="btn ghost small" data-st="${k}">+10 ⭐ regalo</button></div></div>`}).join('')}
+  <div class="card" style="display:grid;gap:10px"><h2>📷 Figurine personali</h2>
+  <p class="muted" style="margin:0;font-size:16px">Aggiungi foto tue come figurine (per esempio i personaggi preferiti). Restano <b>solo su questo dispositivo</b>: non vanno su internet e non finiscono nella copia di sicurezza, quindi vanno caricate su ogni telefono o tablet.</p>
+  <div class="row"><select id="cu-th" style="font:inherit;font-size:18px;padding:8px;border-radius:12px;border:2px solid var(--line)">${Object.entries(THEMES).map(([t,v])=>`<option value="${t}">${v.ic} ${v.n}</option>`).join('')}</select>
+  <input type="text" id="cu-nm" placeholder="Nome (es. Pinguino)" style="flex:1;min-width:160px"></div>
+  <div class="row"><label class="btn small" style="display:inline-flex;align-items:center">➕ Scegli foto<input type="file" id="cu-f" accept="image/*" multiple hidden></label><span id="cu-msg" class="muted"></span></div>
+  <div class="album" id="cu-list">${CUSTOM.map(x=>`<div class="fig"><img src="${x.local}" alt=""><div class="cap">${esc(x.g)}</div><div class="credit">${THEMES[x.th]?THEMES[x.th].n:''} · <button class="back" style="min-height:30px;padding:0;color:var(--ko)" data-del="${x.id}">Elimina</button></div></div>`).join('')}</div></div>
   <div class="card" style="display:grid;gap:10px"><h2>Copia di sicurezza</h2><p class="muted" style="margin:0;font-size:16px">I progressi sono salvati su questo dispositivo. Per spostarli su un altro tablet: copia il codice qui sotto e incollalo nell'altro dispositivo.</p>
   <textarea id="bk-code" rows="3" readonly></textarea><div class="row"><button class="btn small" id="b-copy">Copia codice</button></div>
   <textarea id="bk-in" rows="3" placeholder="Incolla qui un codice per caricarlo"></textarea><div class="row"><button class="btn pink small" id="b-load">Carica codice</button><span id="bk-msg" class="muted"></span></div></div>`;
@@ -668,9 +687,13 @@ function scrParent(){
   $('#b-load').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#bk-in').value.trim()))));if(!d.kids)throw 0;DB=d;for(const k in KIDS)DB.kids[k]=Object.assign(blank(),DB.kids[k]||{});save();$('#bk-msg').textContent='Caricato ✓';setTimeout(scrParent,600)}catch(e){$('#bk-msg').textContent='Codice non valido'}};
   app.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{DB.kids[b.dataset.pin].pin=null;save();b.textContent='Fatto: al prossimo accesso ne sceglie uno nuovo'});
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const d=DB.kids[b.dataset.st];d.stars+=10;d.earned+=10;save();scrParent()});
+  $('#cu-f').onchange=async e=>{const files=[...e.target.files];if(!files.length)return;const th=$('#cu-th').value,nm=$('#cu-nm').value.trim();let n=0;$('#cu-msg').textContent='Carico…';
+    for(const f of files){try{const data=await shrink(f);const g=nm?(files.length>1?nm+' '+(n+1):nm):f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');await idbPut({id:'c'+Date.now()+'-'+n,th,g,data,ts:Date.now()+n});n++}catch(err){}}
+    await loadCustom();$('#cu-msg').textContent=n?`Aggiunte ${n} ${n===1?'foto':'foto'} ✓`:'Non sono riuscito a leggere le foto';setTimeout(scrParent,700)};
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del;await idbDel(id);for(const k in DB.kids){DB.kids[k].cards=DB.kids[k].cards.filter(c=>c!==id)}save();await loadCustom();scrParent()});
 }
 
-scrWho();
+Promise.all([loadCustom(),loadSiteFoto()]).finally(()=>scrWho());
 if('serviceWorker' in navigator && location.protocol==='https:' && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

@@ -17,3 +17,7 @@ e nella pagina "Crediti delle foto" dell'app.
 ## Pubblicazione
 GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
 Quando si aggiorna `index.html`, cambiare il numero `CACHE` in `sw.js`.
+
+## Chiudere il sito (Cloudflare)
+Vedi [MIGRAZIONE-CLOUDFLARE.md](MIGRAZIONE-CLOUDFLARE.md). Foto personali: cartella `foto-personali/` (solo dopo la chiusura)
+oppure Area genitori → Figurine personali (restano sul dispositivo).
