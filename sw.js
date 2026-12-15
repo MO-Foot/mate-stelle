@@ -1,8 +1,9 @@
 /* Service Worker "Mate Stelle": l'app funziona anche senza internet.
    Quando aggiorni index.html cambia il numero di versione qui sotto. */
-const CACHE = "mate-stelle-v11";
+const CACHE = "mate-stelle-v12";
 const IMG_CACHE = "mate-stelle-img";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./favicon.svg", "./favicon-32.png", "./apple-touch-icon.png", "./unicorno-gloria.svg"];
+const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./favicon.svg", "./favicon-32.png", "./apple-touch-icon.png", "./unicorno-gloria.svg",
+  "./figurine/capretta.svg", "./figurine/coniglietto.svg", "./figurine/lupo-grigio.svg", "./figurine/lupo-marrone.svg", "./figurine/maialino.svg", "./figurine/orsa.svg", "./figurine/orso-forzuto.svg", "./figurine/panda.svg", "./figurine/pinguino.svg", "./figurine/riccio.svg", "./figurine/scoiattolo.svg", "./figurine/volpe.svg"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

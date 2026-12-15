@@ -129,11 +129,12 @@ h2{font-size:28px;font-weight:800}
 .reveal{background:#fff;border-radius:28px;padding:18px;max-width:420px;width:100%;text-align:center;display:grid;gap:12px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .reveal img{width:100%;max-height:52vh;object-fit:contain;border-radius:18px;background:var(--pri-2)}
 @keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .pack{border-radius:20px;padding:14px 6px;color:#fff;font-weight:800;font-size:18px;display:grid;gap:4px;justify-items:center;min-height:150px;align-content:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .pack .ic{font-size:44px}
 .pack.katseye{background:linear-gradient(160deg,#ff5fa2,#8a2be2)}
 .pack.kpop{background:linear-gradient(160deg,#3ec6ff,#5b3fe4)}
+.pack.bosco{background:linear-gradient(160deg,#7cc36a,#1f8754)}
 .pack.masha{background:linear-gradient(160deg,#ff8a3d,#e8416a)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
@@ -197,7 +198,7 @@ input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid va
 .diploma .deco{font-size:22px;letter-spacing:.3em}
 .diploma .foot2{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:8px;gap:8px;flex-wrap:wrap}
 @media print{body{background:#fff;padding:0}body *{visibility:hidden}.diploma,.diploma *{visibility:visible}.diploma{position:absolute;inset:0;box-shadow:none}.confetti{display:none}}
-@media (max-width:420px){.packs{grid-template-columns:1fr}.pack{min-height:90px;grid-auto-flow:column;justify-content:center;gap:10px}}
+@media (max-width:420px){.packs{grid-template-columns:1fr 1fr}.pack{min-height:110px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -208,13 +209,15 @@ input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid va
 /* ===== DATI ===== */
 const PREMI=/*PREMI*/[];
 PREMI.forEach((p,i)=>p.id=i);
-const THEMES={katseye:{n:'Katseye',ic:'💜'},kpop:{n:'K-pop',ic:'🎤'},masha:{n:'Masha e Orso',ic:'🐻'}};
+const THEMES={katseye:{n:'Katseye',ic:'💜'},kpop:{n:'K-pop',ic:'🎤'},masha:{n:'Masha e Orso',ic:'🐻'},bosco:{n:'Amici del bosco',ic:'🌲'}};
 const KIDS={minea:{n:'Minea',av:'🦄'},gloria:{n:'Gloria',av:'<img class="avi" src="unicorno-gloria.svg" alt="">'}};
 const PIN_ICONS=['🐻','🎤','⭐','🍓','🌈','🐱','🦄','🍦','🎀'];
 const OPS=['x0','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10',':2',':3',':4',':5',':10'];
 const DEFAULT_OPS=['x0','x2','x4','x5',':2'];
 const STARS_PER_PACK=10;
 const FILE=(t,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(t)+(w?'?width='+w:'');
+const IMG=(p,w)=>p.local||FILE(p.t,w);
+const SRC=p=>p.local?`<a href="${p.local}" target="_blank" rel="noopener">disegno di Mate Stelle</a>`:`<a href="${PAGE(p.t)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 const PAGE=t=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(t.replace(/ /g,'_'));
 
 /* ===== SALVATAGGIO (sul dispositivo) ===== */
@@ -441,12 +444,12 @@ function scrAlbum(openNow){const k=K();
   function openPack(t){if(packsAvail()<1)return;const left=PREMI.filter(x=>x.th===t&&!k.cards.includes(x.id));if(!left.length)return;
     const c=pick(left);k.cards.push(c.id);k.opened++;save();beep(true);confetti(90);show(c,true)}
   function show(c,isNew){const o=document.createElement('div');o.className='overlay';
-    o.innerHTML=`<div class="reveal">${isNew?'<h2>Nuova figurina! ✨</h2>':''}<img src="${FILE(c.t,800)}" alt="${esc(c.g)}"><b style="font-size:24px">${esc(c.g)}</b>
-      <div class="credit" style="padding:0">Foto: ${esc(c.a)} · ${esc(c.l)} · <a href="${PAGE(c.t)}" target="_blank" rel="noopener">Wikimedia Commons</a></div><button class="btn">Bello! 😍</button></div>`;
+    o.innerHTML=`<div class="reveal">${isNew?'<h2>Nuova figurina! ✨</h2>':''}<img src="${IMG(c,800)}" alt="${esc(c.g)}"><b style="font-size:24px">${esc(c.g)}</b>
+      <div class="credit" style="padding:0">${c.local?'Disegno originale di Mate Stelle':`Foto: ${esc(c.a)} · ${esc(c.l)} · ${SRC(c)}`}</div><button class="btn">Bello! 😍</button></div>`;
     document.body.appendChild(o); o.querySelector('button').onclick=()=>{o.remove();draw()}}
   draw(); if(openNow===true&&packsAvail()>0) window.scrollTo(0,0);
 }
-function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy" src="${FILE(x.t,400)}" alt="${esc(x.g)}"><div class="cap">${esc(x.g)}</div><div class="credit">${esc(x.a)} · ${esc(x.l)} · <a href="${PAGE(x.t)}" target="_blank" rel="noopener">fonte</a></div></div>`}
+function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy" src="${IMG(x,400)}" alt="${esc(x.g)}"><div class="cap">${esc(x.g)}</div><div class="credit">${x.local?'Disegno originale':`${esc(x.a)} · ${esc(x.l)} · <a href="${PAGE(x.t)}" target="_blank" rel="noopener">fonte</a>`}</div></div>`}
 
 /* ===== ESERCIZI (ispirati ai fogli di lavoro) ===== */
 function makeMiss(f){const mul=f.op[0]==='x';
@@ -628,9 +631,9 @@ function scrDiplomaCard(op,fresh,prize,sec){const k=K(),d=k.dipl[op],dt=d.d.spli
 }
 
 function scrCredits(){app.innerHTML=`<div class="top"><button class="back" id="bk">← Indietro</button></div>
-  <div class="card"><h2>Crediti delle foto</h2><p class="muted" style="font-size:16px">Tutte le immagini vengono da Wikimedia Commons e sono usate secondo la loro licenza libera (CC BY, CC BY-SA, CC0 o pubblico dominio). Le foto non sono modificate. Tocca un nome per vedere la pagina originale con la licenza completa.</p>
+  <div class="card"><h2>Crediti delle foto</h2><p class="muted" style="font-size:16px">Tutte le immagini vengono da Wikimedia Commons e sono usate secondo la loro licenza libera (CC BY, CC BY-SA, CC0 o pubblico dominio). Le foto non sono modificate. Gli "Amici del bosco" sono disegni originali fatti apposta per Mate Stelle. Tocca un nome per vedere la pagina originale con la licenza completa.</p>
   <p class="muted" style="font-size:16px">L'unicorno di Gloria è un disegno di <a href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Noto Emoji</a> (Google, licenza Apache 2.0) con i colori cambiati.</p>
-  <table><tr><th>Figurina</th><th>Autore</th><th>Licenza</th></tr>${PREMI.map(p=>`<tr><td><a href="${PAGE(p.t)}" target="_blank" rel="noopener">${esc(p.g)}</a></td><td>${esc(p.a)}</td><td>${esc(p.l)}</td></tr>`).join('')}</table></div>`;
+  <table><tr><th>Figurina</th><th>Autore</th><th>Licenza</th></tr>${PREMI.map(p=>`<tr><td>${p.local?esc(p.g):`<a href="${PAGE(p.t)}" target="_blank" rel="noopener">${esc(p.g)}</a>`}</td><td>${esc(p.a)}</td><td>${esc(p.l)}</td></tr>`).join('')}</table></div>`;
   $('#bk').onclick=()=>go(ME?scrHome:scrWho)}
 
 /* ===== AREA GENITORI ===== */
