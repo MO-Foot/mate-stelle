@@ -157,6 +157,31 @@ input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid va
 @media (min-width:700px){body{font-size:22px}.wrap{max-width:860px}.q .text{font-size:72px}.mi{min-height:180px}.mi .ic{font-size:56px}.mi b{font-size:26px}.kid{min-height:260px;font-size:36px}.kid .av{font-size:96px}.pad button{font-size:40px}}
 /* tablet orizzontale (e computer): domanda a sinistra, tastiera a destra, senza scorrere */
 @media (min-width:900px) and (orientation:landscape){.wrap{max-width:1100px}.game{grid-template-columns:1.25fr 1fr;align-items:start}.q{min-height:300px;display:grid;align-content:center}.pad button{min-height:clamp(62px,15vh,110px)}.choices button{min-height:clamp(84px,22vh,140px)}}
+/* esercizi e giochi */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mt{background:#fff;border-radius:18px;min-height:64px;font-size:28px;font-weight:800;box-shadow:0 5px 0 var(--line);border:3px solid transparent}
+.mt.sel{border-color:var(--pri);background:var(--pri-2)}
+.mt.done{color:#fff;box-shadow:none;opacity:.95}
+.mt.bad{animation:shake .35s;background:var(--ko-2)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tc{background:#fff;border-radius:14px;padding:8px 10px;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--line);text-align:center;border:3px solid transparent}
+.tc .bl{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--pri);color:var(--pri)}
+.tc.act{border-color:var(--pri);background:var(--pri-2)}
+.tc.ok .bl{color:var(--ok);border-color:var(--ok)}.tc.ko{animation:shake .35s}.tc.ko .bl{color:var(--ko);border-color:var(--ko)}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:min(640px,calc((100vh - 110px)*.75));margin:0 auto}
+@media (min-width:700px){.mem{grid-template-columns:repeat(4,1fr);max-width:min(720px,calc((100vh - 110px)*1.33))}}
+@media (min-width:900px) and (orientation:landscape){.sky{height:calc(100vh - 210px)}}
+.mc{aspect-ratio:1/1;border-radius:18px;font-size:clamp(22px,6vw,34px);font-weight:800;background:linear-gradient(160deg,#ff8fc2,#7b3fe4);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);display:grid;place-items:center;transition:transform .25s}
+.mc.up{background:#fff;color:var(--text);transform:rotateY(0)}
+.mc.got{background:var(--ok-2);color:var(--ok);box-shadow:none}
+.sky{position:relative;height:min(62vh,560px);border-radius:24px;overflow:hidden;background:linear-gradient(#bfe3ff,#f3e8ff 60%,#ffe3ef);touch-action:manipulation}
+.bub{position:absolute;bottom:0;width:86px;height:86px;margin-left:-43px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#3b1d6e;
+  background:radial-gradient(circle at 30% 28%,#fff 0 12%,rgba(255,255,255,.55) 13%,rgba(200,170,255,.55) 60%,rgba(140,90,240,.65));box-shadow:inset 0 0 0 3px rgba(255,255,255,.8),0 4px 14px rgba(80,40,160,.25)}
+.bub.pop{transform:scale(1.4)!important;opacity:0;transition:all .25s}
+.bub.bad{background:radial-gradient(circle at 30% 28%,#fff 0 12%,#ffb3b3 60%,#e04848)}
+.sky .uni{position:absolute;left:50%;bottom:-6px;margin-left:-30px;font-size:60px;line-height:1}
+.hearts{font-size:24px;letter-spacing:2px}
 /* diplomi */
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .dcell{background:#fff;border-radius:20px;padding:12px 8px;display:grid;justify-items:center;gap:2px;box-shadow:0 5px 0 var(--line);text-align:center}
@@ -309,8 +334,10 @@ function scrHome(){const k=K(),p=packsAvail(),inPack=k.earned%STARS_PER_PACK;
     <button class="mi hot" id="m-play"><span class="ic">🚀</span><b>Allenamento</b><span>10 domande su ${ops.join(' ')}</span></button>
     <button class="mi" id="m-time"><span class="ic">⏱️</span><b>Sfida 60 secondi</b><span>Record: ${k.best}</span></button>
     <button class="mi" id="m-study"><span class="ic">📒</span><b>Studia le tabelline</b><span>Guarda e ripassa</span></button>
-    <button class="mi" id="m-dipl" style="grid-column:1/-1;min-height:110px;background:linear-gradient(160deg,#fff6d6,#fff)"><span class="ic">🎓</span><b>I miei diplomi</b><span>${Object.keys(k.dipl||{}).length} diplomi · fai il test e vinci una busta!</span></button>
+    <button class="mi" id="m-ex"><span class="ic">🧩</span><b>Esercizi</b><span>Collega, numero mancante, completa</span></button>
+    <button class="mi" id="m-games"><span class="ic">🎮</span><b>Giochi</b><span>Memory e bolle dell'unicorno</span></button>
     <button class="mi ${p>0?'hot':''}" id="m-album"><span class="ic">${p>0?'🎁':'🖼️'}</span><b>Le mie figurine</b><span>${k.cards.length} di ${PREMI.length}</span></button>
+    <button class="mi" id="m-dipl" style="grid-column:1/-1;min-height:110px;background:linear-gradient(160deg,#fff6d6,#fff)"><span class="ic">🎓</span><b>I miei diplomi</b><span>${Object.keys(k.dipl||{}).length} diplomi · fai il test e vinci una busta!</span></button>
   </div>
   <div class="card"><div class="spread"><b>Cosa alleno?</b><span class="muted" style="font-size:15px">Quelle con ★ sono quelle della scuola</span></div>
   <div class="chips" style="margin-top:8px">${OPS.map(o=>`<button class="chip ${k.ops.includes(o)?'on':''} ${DEFAULT_OPS.includes(o)?'sug':''}" data-o="${o}">${o.replace('x','×')}</button>`).join('')}</div></div>`;
@@ -320,18 +347,20 @@ function scrHome(){const k=K(),p=packsAvail(),inPack=k.earned%STARS_PER_PACK;
   $('#m-study').onclick=()=>go(scrStudy,(k.ops[0]||'x2'));
   $('#m-album').onclick=()=>go(scrAlbum);
   $('#m-dipl').onclick=()=>go(scrDiplomi);
+  $('#m-ex').onclick=()=>go(scrExMenu);
+  $('#m-games').onclick=()=>go(scrGamesMenu);
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=k.ops.indexOf(o);if(i>=0){if(k.ops.length>1)k.ops.splice(i,1)}else k.ops.push(o);k.ops.sort((x,y)=>OPS.indexOf(x)-OPS.indexOf(y));save();scrHome()});
 }
 
 function scrGame(mode){
-  const k=K(), pool=(k.ops.length?k.ops:DEFAULT_OPS).flatMap(factsFor);
+  const k=K(), pool=(k.ops.length?k.ops:DEFAULT_OPS).flatMap(factsFor).filter(f=>mode!=='miss'||(f.a>0&&f.b>0));
   const N=10; let i=0,res=[],q=null,typed='',lock=false,last=null,gained=0,timeLeft=60,correct=0,retry=[];
   const timed=mode==='time';
   function next(){
     if(!timed&&i>=N) return finish();
     let f; if(retry.length&&Math.random()<.5){f=retry.shift()}else f=chooseFact(pool,last);
-    last=f.key; q=makeQ(f); typed=''; lock=false;
-    q.choice=!timed&&Math.random()<.3&&q.kind!=='miss'; draw();
+    last=f.key; q=mode==='miss'?makeMiss(f):makeQ(f); typed=''; lock=false;
+    q.choice=mode==='round'&&Math.random()<.3&&q.kind!=='miss'; draw();
   }
   function draw(fb){
     const head=timed?`<span class="timer" id="tm">⏱️ ${timeLeft}s</span><span class="pill">✅ ${correct}</span>`:
@@ -345,7 +374,7 @@ function scrGame(mode){
       <div class="game"><div class="qcol"><div class="card q ${fb?fb.cls:''}" ${q.small||q.kind==='story'?'style="padding-top:18px"':''}><div class="text" ${q.kind==='story'||q.small?'style="font-size:clamp(30px,8vw,44px)"':''}>${shown}</div>${dots}</div>
       ${fb?`<div class="fb ${fb.cls}">${fb.msg}${fb.help?`<span class="help">${fb.help}</span>`:''}</div>`:''}</div>
       <div class="icol">${input}</div></div>`;
-    $('#bk').onclick=()=>go(scrHome);
+    $('#bk').onclick=()=>go(mode==='miss'?scrExMenu:scrHome);
     if(fb){$('#b-next').onclick=()=>{i++;next()};return}
     app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));
     app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{typed=b.dataset.c;check()});
@@ -418,6 +447,110 @@ function scrAlbum(openNow){const k=K();
   draw(); if(openNow===true&&packsAvail()>0) window.scrollTo(0,0);
 }
 function figure(x){return `<div class="fig" data-id="${x.id}"><img loading="lazy" src="${FILE(x.t,400)}" alt="${esc(x.g)}"><div class="cap">${esc(x.g)}</div><div class="credit">${esc(x.a)} · ${esc(x.l)} · <a href="${PAGE(x.t)}" target="_blank" rel="noopener">fonte</a></div></div>`}
+
+/* ===== ESERCIZI (ispirati ai fogli di lavoro) ===== */
+function makeMiss(f){const mul=f.op[0]==='x';
+  if(mul){const ans=f.a*f.b;let a=f.a,b=f.b;if(Math.random()<.5)[a,b]=[b,a];
+    return Math.random()<.5?{html:`${a} × <span class="ans">?</span> = ${ans}`,ans:b,help:`${a} × ${b} = ${ans}`,f,kind:'miss'}:{html:`<span class="ans">?</span> × ${b} = ${ans}`,ans:a,help:`${a} × ${b} = ${ans}`,f,kind:'miss'}}
+  const c=f.a/f.b;return Math.random()<.5?{html:`<span class="ans">?</span> : ${f.b} = ${c}`,ans:f.a,help:`Perché ${c} × ${f.b} = ${f.a}`,f,kind:'miss'}:{html:`${f.a} : <span class="ans">?</span> = ${c}`,ans:f.b,help:`Perché ${f.a} : ${f.b} = ${c}`,f,kind:'miss'}}
+const opsOf=()=>K().ops.length?K().ops:DEFAULT_OPS;
+const resOf=f=>f.op[0]==='x'?f.a*f.b:f.a/f.b;
+const txtOf=(f,sw)=>f.op[0]==='x'?(sw?`${f.b} × ${f.a}`:`${f.a} × ${f.b}`):`${f.a} : ${f.b}`;
+function giveStars(n){const k=K();k.stars+=n;k.earned+=n;save()}
+function pickDistinct(n){const pool=opsOf().flatMap(factsFor),out=[],seen=new Set();let guard=0;
+  while(out.length<n&&guard++<500){const f=chooseFact(pool,null),r=resOf(f);if(!seen.has(r)){seen.add(r);out.push(f)}}return out}
+function doneBox(msg,stars,again,back){confetti(60);beep(true);giveStars(stars);
+  const o=document.createElement('div');o.className='overlay';o.innerHTML=`<div class="reveal"><div style="font-size:64px">🌟</div><h2>${msg}</h2><p style="margin:0">Hai guadagnato <b>${stars} ⭐</b></p><div class="row" style="justify-content:center"><button class="btn" id="o-a">Ancora!</button><button class="btn ghost" id="o-b">Indietro</button></div></div>`;
+  document.body.appendChild(o);o.querySelector('#o-a').onclick=()=>{o.remove();go(again)};o.querySelector('#o-b').onclick=()=>{o.remove();go(back)}}
+function scrExMenu(){
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button></div>
+  <div class="card"><h2>🧩 Esercizi</h2><p class="muted" style="margin:6px 0 0;font-size:17px">Usano le tabelline che hai scelto nel menu (${opsOf().map(o=>o.replace('x','×')).join(' ')}).</p></div>
+  <div class="menu">
+    <button class="mi" id="e1"><span class="ic">🔗</span><b>Collega</b><span>Unisci ogni calcolo al suo risultato</span></button>
+    <button class="mi" id="e2"><span class="ic">❓</span><b>Numero mancante</b><span>4 × ? = 20</span></button>
+    <button class="mi" id="e3" style="grid-column:1/-1"><span class="ic">📋</span><b>Completa la tabellina</b><span>Riempi i buchi nella tabella</span></button>
+  </div>`;
+  $('#bk').onclick=()=>go(scrHome);$('#e1').onclick=()=>go(scrMatch);$('#e2').onclick=()=>go(scrGame,'miss');$('#e3').onclick=()=>go(scrFill,opsOf()[0]);
+}
+function scrMatch(){const facts=pickDistinct(5),cols=['#ff5fa2','#7b3fe4','#f59e0b','#22a06b','#2f8cff'];
+  const left=facts.map((f,i)=>({i,t:txtOf(f,Math.random()<.5)})),right=shuffle(facts.map((f,i)=>({i,t:resOf(f)})));
+  let sel=null,done=0,errs=0;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Esercizi</button><span class="pill">🔗 Collega</span></div>
+  <p class="muted" style="margin:0;text-align:center">Tocca un calcolo, poi il suo risultato.</p>
+  <div class="match"><div class="col">${left.map(x=>`<button class="mt" data-l="${x.i}">${x.t}</button>`).join('')}</div><div class="col">${right.map(x=>`<button class="mt" data-r="${x.i}">${x.t}</button>`).join('')}</div></div>`;
+  $('#bk').onclick=()=>go(scrExMenu);
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;app.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.l});
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;
+    if(sel===null){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');return}
+    const L=app.querySelector(`[data-l="${sel}"]`);
+    if(+b.dataset.r===sel){record(facts[sel].key,true);beep(true);[L,b].forEach(x=>{x.classList.remove('sel');x.classList.add('done');x.style.background=cols[sel]});sel=null;
+      if(++done===facts.length)setTimeout(()=>doneBox(errs?'Tutto collegato!':'Perfetto, nessun errore!',errs?2:3,scrMatch,scrExMenu),400)}
+    else{errs++;record(facts[sel].key,false);beep(false);b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}});
+}
+function scrFill(op){const facts=factsFor(op),N=facts.length;const blanks=new Set(shuffle([...Array(N).keys()]).slice(0,6));let act=null,typed='',okc=0,errs=0;
+  const val=f=>resOf(f);
+  const draw=()=>{app.innerHTML=`<div class="top"><button class="back" id="bk">← Esercizi</button><span class="pill">📋 ${okc} / ${blanks.size}</span></div>
+    <div class="chips">${opsOf().map(o=>`<button class="chip ${o===op?'on':''}" data-o="${o}">${o.replace('x','×')}</button>`).join('')}</div>
+    <div class="game"><div class="qcol"><div class="tgrid">${facts.map((f,i)=>blanks.has(i)?`<button class="tc ${act===i?'act':''}" data-i="${i}">${txtOf(f)} = <span class="bl">${act===i&&typed?typed:'?'}</span></button>`:`<div class="tc" style="opacity:.75">${txtOf(f)} = ${val(f)}</div>`).join('')}</div></div>
+    <div class="icol"><p class="muted" style="margin:0 0 8px;text-align:center">${act===null?'Tocca un ? per riempirlo':'Scrivi il risultato e premi OK'}</p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">OK</button></div></div></div>`;
+    $('#bk').onclick=()=>go(scrExMenu);
+    app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go(scrFill,b.dataset.o));
+    app.querySelectorAll('button.tc').forEach(b=>b.onclick=()=>{act=+b.dataset.i;typed='';draw()});
+    app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));};
+  function key(d){if(act===null){const first=[...blanks].sort((a,b)=>a-b)[0];if(first===undefined)return;act=first}
+    if(d==='del')typed=typed.slice(0,-1);else if(d==='ok'){if(typed==='')return;const f=facts[act],ok=+typed===val(f);record(f.key,ok);beep(ok);
+      if(ok){blanks.delete(act);okc++;act=[...blanks].sort((a,b)=>a-b)[0];if(act===undefined)act=null;typed='';draw();if(!blanks.size)setTimeout(()=>doneBox('Tabellina completata!',errs?2:3,()=>scrFill(op),scrExMenu),300);return}
+      errs++;draw();const el=app.querySelector(`[data-i="${act}"]`);el.classList.add('ko');typed='';return}
+    else if(typed.length<3)typed=(typed==='0'?'':typed)+d;draw()}
+  act=[...blanks].sort((a,b)=>a-b)[0];draw();
+}
+
+/* ===== GIOCHI (originali) ===== */
+function scrGamesMenu(){const k=K();
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button></div>
+  <div class="card"><h2>🎮 Giochi</h2><p class="muted" style="margin:6px 0 0;font-size:17px">Si gioca con le tabelline scelte (${opsOf().map(o=>o.replace('x','×')).join(' ')}) e si vincono stelle!</p></div>
+  <div class="menu">
+    <button class="mi hot" id="g1"><span class="ic">🃏</span><b>Memory delle stelle</b><span>Trova le coppie calcolo–risultato</span></button>
+    <button class="mi hot" id="g2"><span class="ic">🫧</span><b>Bolle dell'unicorno</b><span>Scoppia la bolla giusta! Record: ${k.bestB||0}</span></button>
+  </div>`;
+  $('#bk').onclick=()=>go(scrHome);$('#g1').onclick=()=>go(scrMemory);$('#g2').onclick=()=>go(scrBubbles);
+}
+function scrMemory(){const facts=pickDistinct(6);let cards=shuffle(facts.flatMap((f,i)=>[{i,t:txtOf(f)},{i,t:String(resOf(f))}]));
+  let open=[],got=0,moves=0,busy=false;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Giochi</button><span class="pill" id="mv">Mosse: 0</span></div>
+  <div class="mem">${cards.map((c,j)=>`<button class="mc" data-j="${j}">⭐</button>`).join('')}</div>`;
+  $('#bk').onclick=()=>go(scrGamesMenu);
+  app.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(busy)return;const j=+b.dataset.j,c=cards[j];if(b.classList.contains('up')||b.classList.contains('got'))return;
+    b.classList.add('up');b.textContent=c.t;open.push(b);
+    if(open.length===2){moves++;$('#mv').textContent='Mosse: '+moves;const [x,y]=open.map(e=>cards[+e.dataset.j]);
+      if(x.i===y.i){record(facts[x.i].key,true);beep(true);open.forEach(e=>{e.classList.remove('up');e.classList.add('got')});open=[];
+        if(++got===facts.length)setTimeout(()=>doneBox(`Tutte le coppie in ${moves} mosse!`,moves<=9?3:2,scrMemory,scrGamesMenu),400)}
+      else{busy=true;setTimeout(()=>{open.forEach(e=>{e.classList.remove('up');e.textContent='⭐'});open=[];busy=false},1000)}}});
+}
+function scrBubbles(){const k=K(),pool=opsOf().flatMap(factsFor);let score=0,lives=3,speed=7000,raf=null,round=null,over=false,last=null;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Giochi</button><span class="hearts" id="lv">❤️❤️❤️</span><span class="pill" id="sc">⭐ 0</span></div>
+  <div class="card q" style="padding:12px;min-height:0"><div class="text" id="bq" style="font-size:clamp(34px,9vw,56px)">?</div></div>
+  <div class="sky" id="sky"><div class="uni">${KIDS[ME].av}</div></div>`;
+  $('#bk').onclick=()=>{over=true;cancelAnimationFrame(raf);go(scrGamesMenu)};
+  const sky=$('#sky');
+  function newRound(){if(over)return;sky.querySelectorAll('.bub').forEach(b=>b.remove());
+    const f=chooseFact(pool,last);last=f.key;const ans=resOf(f);$('#bq').textContent=txtOf(f,Math.random()<.5)+' = ?';
+    const opts=choicesFor({ans,f});const lanes=shuffle([12.5,37.5,62.5,87.5]);
+    const bubs=opts.map((v,j)=>{const b=document.createElement('button');b.className='bub';b.textContent=v;b.style.left=lanes[j]+'%';b.dataset.v=v;b._delay=j*350+Math.random()*300;sky.appendChild(b);
+      b.onclick=()=>{if(b._dead||over)return;if(+v===ans){record(f.key,true);beep(true);score++;$('#sc').textContent='⭐ '+score;b.classList.add('pop');speed=Math.max(3200,speed-250);end(true)}
+        else{record(f.key,false);beep(false);b._dead=true;b.classList.add('bad');lose()}};return b});
+    round={f,ans,bubs,t0:performance.now(),done:false};}
+  function end(){round.done=true;setTimeout(newRound,350)}
+  function lose(){lives--;$('#lv').textContent='❤️'.repeat(Math.max(0,lives))+'🤍'.repeat(3-Math.max(0,lives));if(lives<=0)gameOver()}
+  function tick(now){if(over)return;if(round&&!round.done){const h=sky.clientHeight+90;let escaped=false;
+      round.bubs.forEach(b=>{const t=Math.max(0,now-round.t0-b._delay)/speed;b.style.transform=`translateY(${-t*h}px)`;if(+b.dataset.v===round.ans&&t>=1)escaped=true});
+      if(escaped){round.done=true;$('#bq').textContent=round.f.op[0]==='x'?txtOf(round.f)+' = '+round.ans:txtOf(round.f)+' = '+round.ans;lose();if(!over)setTimeout(newRound,900)}}
+    raf=requestAnimationFrame(tick)}
+  function gameOver(){over=true;cancelAnimationFrame(raf);const st=Math.floor(score/3),rec=score>(k.bestB||0);if(rec)k.bestB=score;giveStars(st);if(score>=5)confetti();
+    const o=document.createElement('div');o.className='overlay';o.innerHTML=`<div class="reveal"><div style="font-size:64px">🫧</div><h2>Hai scoppiato ${score} bolle giuste!</h2>${rec&&score?'<p style="margin:0">🎉 Nuovo record!</p>':''}<p style="margin:0">Hai guadagnato <b>${st} ⭐</b></p><div class="row" style="justify-content:center"><button class="btn" id="o-a">Ancora!</button><button class="btn ghost" id="o-b">Giochi</button></div></div>`;
+    document.body.appendChild(o);o.querySelector('#o-a').onclick=()=>{o.remove();go(scrBubbles)};o.querySelector('#o-b').onclick=()=>{o.remove();go(scrGamesMenu)}}
+  newRound();raf=requestAnimationFrame(tick);
+}
 
 /* ===== DIPLOMI ===== */
 const SCHOOL='scuola';
