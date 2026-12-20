@@ -184,6 +184,20 @@ input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid va
 .bub.bad{background:radial-gradient(circle at 30% 28%,#fff 0 12%,#ffb3b3 60%,#e04848)}
 .sky .uni{position:absolute;left:50%;bottom:-6px;margin-left:-30px;font-size:60px;line-height:1}
 .hearts{font-size:24px;letter-spacing:2px}
+/* calcolini */
+.tfs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.tf{display:grid;grid-template-columns:repeat(5,22px);gap:3px;padding:5px;background:#fff;border-radius:10px;border:2px solid var(--line)}
+.tf i{width:22px;height:22px;border-radius:50%;background:#eee6fb}
+.colcard{padding:14px 8px}
+.cg{display:grid;justify-content:center;align-items:end;row-gap:2px}
+.cc{text-align:center;font-size:clamp(34px,10vw,52px);font-weight:800;line-height:1.1;min-height:1.1em}
+.cc.lab{font-size:16px;color:var(--muted);font-weight:700}
+.cc.car{font-size:24px;color:var(--pink);min-height:28px}
+.cc.opx{color:var(--pri)}
+.cc s{color:var(--muted);font-size:.6em}.cc sup{color:var(--pink);font-size:.55em;margin-left:2px}
+.cc.res{color:var(--ok)}
+.cc .act{display:inline-block;min-width:.8em;border-bottom:5px solid var(--pri);color:var(--pri);background:var(--pri-2);border-radius:8px 8px 0 0;padding:0 4px}
+.cg .line{height:5px;background:var(--text);border-radius:3px;margin:4px 0}
 /* diplomi */
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .dcell{background:#fff;border-radius:20px;padding:12px 8px;display:grid;justify-items:center;gap:2px;box-shadow:0 5px 0 var(--line);text-align:center}
@@ -351,6 +365,7 @@ function scrHome(){const k=K(),p=packsAvail(),inPack=k.earned%STARS_PER_PACK;
     <button class="mi" id="m-time"><span class="ic">⏱️</span><b>Sfida 60 secondi</b><span>Record: ${k.best}</span></button>
     <button class="mi" id="m-study"><span class="ic">📒</span><b>Studia le tabelline</b><span>Guarda e ripassa</span></button>
     <button class="mi" id="m-ex"><span class="ic">🧩</span><b>Esercizi</b><span>Collega, numero mancante, completa</span></button>
+    <button class="mi hot" id="m-calc"><span class="ic">➕➖</span><b>Calcolini</b><span>A mente con i trucchi e in colonna</span></button>
     <button class="mi" id="m-games"><span class="ic">🎮</span><b>Giochi</b><span>Memory e bolle dell'unicorno</span></button>
     <button class="mi ${p>0?'hot':''}" id="m-album"><span class="ic">${p>0?'🎁':'🖼️'}</span><b>Le mie figurine</b><span>${k.cards.length} di ${ALL().length}</span></button>
     <button class="mi" id="m-dipl" style="grid-column:1/-1;min-height:110px;background:linear-gradient(160deg,#fff6d6,#fff)"><span class="ic">🎓</span><b>I miei diplomi</b><span>${Object.keys(k.dipl||{}).length} diplomi · fai il test e vinci una busta!</span></button>
@@ -365,6 +380,7 @@ function scrHome(){const k=K(),p=packsAvail(),inPack=k.earned%STARS_PER_PACK;
   $('#m-dipl').onclick=()=>go(scrDiplomi);
   $('#m-ex').onclick=()=>go(scrExMenu);
   $('#m-games').onclick=()=>go(scrGamesMenu);
+  $('#m-calc').onclick=()=>go(scrCalcMenu);
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const o=b.dataset.o,i=k.ops.indexOf(o);if(i>=0){if(k.ops.length>1)k.ops.splice(i,1)}else k.ops.push(o);k.ops.sort((x,y)=>OPS.indexOf(x)-OPS.indexOf(y));save();scrHome()});
 }
 
@@ -519,6 +535,143 @@ function scrFill(op){const facts=factsFor(op),N=facts.length;const blanks=new Se
       errs++;draw();const el=app.querySelector(`[data-i="${act}"]`);el.classList.add('ko');typed='';return}
     else if(typed.length<3)typed=(typed==='0'?'':typed)+d;draw()}
   act=[...blanks].sort((a,b)=>a-b)[0];draw();
+}
+
+/* ===== CALCOLINI (+ e −) CON LE STRATEGIE ===== */
+const LV={10:'Fino a 10',20:'Fino a 20',100:'Fino a 100'};
+function genCalc(lv){const R2=(a,b)=>a+R(b-a+1);let a,b,op;
+  for(let g=0;g<50;g++){op=Math.random()<.5?'+':'-';
+    if(lv==10){if(op==='+'){a=R2(0,10);b=R2(0,10-a)}else{a=R2(1,10);b=R2(0,a)}}
+    else if(lv==20){const t=R(10);
+      if(op==='+'){if(t<6){a=R2(2,9);b=R2(11-a,9)}else if(t<8){a=R2(1,9);b=Math.random()<.5?a:a+1}else{a=R2(10,15);b=R2(1,20-a)}}
+      else{if(t<6){a=R2(11,18);b=R2(a-9,9);if(b<=a%10)b=a%10+1;if(b>9)continue}else{a=R2(5,20);b=R2(1,Math.min(9,a))}}}
+    else{const t=R(10);
+      if(op==='+'){if(t<4){a=R2(11,89);b=R2(2,9)}else if(t<7){a=R2(1,9)*10;b=R2(1,9-a/10)*10}else{a=R2(11,79);b=R2(1,9-Math.floor(a/10))*10}}
+      else{if(t<4){a=R2(21,99);b=R2(2,9)}else if(t<7){a=R2(2,9)*10;b=R2(1,a/10-1)*10}else{a=R2(21,99);b=R2(1,Math.floor(a/10)-1)*10}}}
+    const r=op==='+'?a+b:a-b;if(r>=0&&r<=lv)return {a,b,op,ans:r,key:a+op+b}}
+  return {a:5,b:3,op:'+',ans:8,key:'5+3'}}
+function tenFrames(parts){/* parts: [[n,colore],...] riempie due cornici da 10 */let cells=[];parts.forEach(([n,c])=>{for(let i=0;i<n;i++)cells.push(c)});
+  const fr=k=>`<div class="tf">${Array.from({length:10},(_,i)=>`<i style="${cells[k*10+i]?'background:'+cells[k*10+i]:''}"></i>`).join('')}</div>`;
+  return `<div class="tfs">${fr(0)}${cells.length>10?fr(1):''}</div>`}
+function strat(q){const {a,b,op,ans}=q,P='#ff5fa2',V='#7b3fe4';
+  if(op==='+'){const L=Math.max(a,b),S=Math.min(a,b);
+    if(S===0)return {n:'Più zero',t:`Aggiungere 0 non cambia niente: ${L} + 0 = ${L}.`};
+    if(ans===10&&L<10)return {n:'Amici del 10',t:`${a} e ${b} sono amici del 10: insieme fanno 10!`,v:tenFrames([[a,P],[b,V]])};
+    if(a===b&&a<=10)return {n:'Doppio',t:`È un doppio: ${a} + ${a} = ${ans}.`,v:a<=10?tenFrames([[a,P],[a,V]]):''};
+    if(Math.abs(a-b)===1&&L<=10)return {n:'Quasi doppio',t:`Quasi doppio: ${S} + ${S} = ${2*S}, poi più 1 fa ${ans}.`};
+    if(S%10===0&&S>0)return {n:'Le decine',t:`Aggiungo ${S/10} ${S===10?'decina':'decine'}: ${L} → ${Array.from({length:S/10},(_,i)=>L+10*(i+1)).join(' → ')}.`};
+    if(L<100&&S<10&&(L%10)+S>10){const up=10-L%10,ten=L+up,rest=S-up;return {n:'Passo dal 10',t:`Parto da ${L}. Aggiungo ${up} per arrivare a ${ten}, poi aggiungo ancora ${rest}: ${ten} + ${rest} = ${ans}.`,v:L<10?tenFrames([[L,P],[up,V],[rest,V]]):''}}
+    if(S<=3)return {n:'Conto avanti',t:`Parto dal numero più grande e conto avanti: ${L} → ${Array.from({length:S},(_,i)=>L+i+1).join(' → ')}.`};
+    return {n:'Parto dal più grande',t:`Parto dal numero più grande: ${L} + ${S} = ${ans}.`}}
+  if(b===0)return {n:'Meno zero',t:`Togliere 0 non cambia niente: ${a} − 0 = ${a}.`};
+  if(a===b)return {n:'Tutto via',t:`Se tolgo tutto resta 0: ${a} − ${a} = 0.`};
+  if(b%10===0)return {n:'Le decine',t:`Tolgo ${b/10} ${b===10?'decina':'decine'}: ${a} → ${Array.from({length:b/10},(_,i)=>a-10*(i+1)).join(' → ')}.`};
+  if(b<10&&a>10&&(a%10)<b){const d=a%10,ten=a-d,rest=b-d;return {n:'Passo dal 10',t:`Tolgo prima ${d} per arrivare a ${ten}, poi tolgo ancora ${rest}: ${ten} − ${rest} = ${ans}.`}}
+  if(a-b<=4)return {n:'Conto avanti',t:`I numeri sono vicini: conto da ${b} fino a ${a}: ${Array.from({length:a-b},(_,i)=>b+i+1).join(', ')}. Sono ${ans}!`};
+  return {n:"Penso all'addizione",t:`Quanto devo aggiungere a ${b} per fare ${a}? ${b} + ${ans} = ${a}, quindi ${a} − ${b} = ${ans}.`}}
+function scrCalcMenu(){const k=K();k.clv=k.clv||20;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Menu</button></div>
+  <div class="card"><h2>➕➖ Calcolini</h2><p class="muted" style="margin:6px 0 8px;font-size:17px">Addizioni e sottrazioni a mente, con i trucchi per farle veloci. E i calcoli in colonna!</p>
+  <div class="chips">${Object.entries(LV).map(([v,n])=>`<button class="chip ${k.clv==v?'on':''}" data-lv="${v}">${n}</button>`).join('')}</div></div>
+  <div class="menu">
+    <button class="mi hot" id="c1"><span class="ic">🧠</span><b>Calcoli a mente</b><span>10 calcolini ${LV[k.clv].toLowerCase()}</span></button>
+    <button class="mi" id="c2"><span class="ic">💡</span><b>I trucchi</b><span>Le strategie per calcolare</span></button>
+    <button class="mi hot" id="c3"><span class="ic">🧮</span><b>Addizioni in colonna</b><span>Con il riporto</span></button>
+    <button class="mi hot" id="c4"><span class="ic">🧮</span><b>Sottrazioni in colonna</b><span>Con il prestito</span></button>
+  </div>`;
+  $('#bk').onclick=()=>go(scrHome);
+  app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{k.clv=+b.dataset.lv;save();scrCalcMenu()});
+  $('#c1').onclick=()=>go(scrMental);$('#c2').onclick=()=>go(scrTricks);$('#c3').onclick=()=>go(scrColumn,'+');$('#c4').onclick=()=>go(scrColumn,'-');
+}
+function scrMental(){const k=K(),N=10;let i=0,res=[],q,typed='',lock=false,shown=false;
+  function next(){if(i>=N)return finish();let g=0;do{q=genCalc(k.clv||20)}while(res.length&&q.key===(next.last||'')&&g++<5);next.last=q.key;typed='';lock=false;shown=false;draw()}
+  function draw(fb){const s=strat(q);
+    app.innerHTML=`<div class="top"><button class="back" id="bk">← Calcolini</button><div class="prog">${Array.from({length:N},(_,j)=>`<i class="${j<res.length?(res[j]?'ok':'ko'):(j===i?'now':'')}"></i>`).join('')}</div></div>
+    <div class="game"><div class="qcol"><div class="card q ${fb?fb.cls:''}"><div class="text">${q.a} ${q.op==='+'?'+':'−'} ${q.b} = <span class="ans">${typed===''?'?':typed}</span></div></div>
+    ${fb||shown?`<div class="fb ${fb?fb.cls:'ok'}" style="${fb?'':'background:var(--pri-2);color:var(--pri)'}">${fb?fb.msg:'💡 '+s.n}<span class="help">${(fb&&fb.cls==='ok')?'':s.t}</span>${(fb&&fb.cls==='ok')?'':(s.v||'')}</div>`:''}</div>
+    <div class="icol">${fb&&fb.cls==='ok'?'':fb?`<button class="btn pink" id="b-next" style="width:100%">Avanti →</button>`:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">OK</button></div>${shown?'':`<button class="btn ghost small" id="b-hint" style="width:100%;margin-top:12px">💡 Aiuto: il trucco</button>`}`}</div></div>`;
+    $('#bk').onclick=()=>go(scrCalcMenu);
+    const nb=$('#b-next');if(nb)nb.onclick=()=>{i++;next()};
+    const hb=$('#b-hint');if(hb)hb.onclick=()=>{shown=true;draw()};
+    app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));}
+  function key(d){if(lock)return;if(d==='del')typed=typed.slice(0,-1);else if(d==='ok'){if(typed!=='')check();return}else if(typed.length<3)typed=(typed==='0'?'':typed)+d;const a=app.querySelector('.q .ans');if(a)a.textContent=typed===''?'?':typed}
+  function check(){lock=true;const ok=+typed===q.ans;record(q.key,ok);res.push(ok);beep(ok);
+    if(ok){giveStars(1);draw({cls:'ok',msg:pick(['Bravissima! ⭐','Super! ⭐','Giusto! ⭐','Perfetto! ⭐'])});const at=i;setTimeout(()=>{if(i===at){i++;next()}},900)}
+    else draw({cls:'ko',msg:`Quasi! La risposta giusta è ${q.ans}`})}
+  function finish(){const ok=res.filter(Boolean).length;if(ok===N)giveStars(3);if(ok>=8)confetti();
+    app.innerHTML=`<div class="card" style="text-align:center;display:grid;gap:10px"><div style="font-size:64px">${ok===N?'🏆':ok>=7?'🌟':'💪'}</div><h2>${ok} giuste su ${N}!</h2>
+    <p style="margin:0">Hai guadagnato <b>${ok+(ok===N?3:0)} ⭐</b>${ok===N?' (bonus 3 ⭐ per il percorso perfetto)':''}.</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="again">Ancora!</button><button class="btn ghost" id="back">Calcolini</button></div></div>`;
+    $('#again').onclick=()=>go(scrMental);$('#back').onclick=()=>go(scrCalcMenu)}
+  document.onkeydown=e=>{if(!app.querySelector('.pad'))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')};
+  next();
+}
+function scrTricks(){const P='#ff5fa2',V='#7b3fe4';
+  const T=[
+    ['🤝','Amici del 10','Le coppie che fanno 10: 1+9, 2+8, 3+7, 4+6, 5+5. Impararle a memoria aiuta in tantissimi calcoli!',tenFrames([[3,P],[7,V]]),'3 + 7 = 10'],
+    ['🪞','I doppi','6 + 6 = 12, 7 + 7 = 14, 8 + 8 = 16… Se li sai, sai anche i quasi doppi: 6 + 7 = 6 + 6 + 1 = 13.',tenFrames([[6,P],[6,V]]),'6 + 6 = 12'],
+    ['🔟','Passo dal 10 (addizione)','8 + 5: prima riempio il 10 (8 + 2 = 10), poi aggiungo quello che resta (10 + 3 = 13).',tenFrames([[8,P],[2,V],[3,V]]),'8 + 5 = 8 + 2 + 3 = 13'],
+    ['🔟','Passo dal 10 (sottrazione)','12 − 7: prima tolgo 2 per arrivare a 10 (12 − 2 = 10), poi tolgo il resto (10 − 5 = 5).','','12 − 7 = 12 − 2 − 5 = 5'],
+    ['⬆️','Parto dal più grande','2 + 9 è uguale a 9 + 2: parto da 9 e conto avanti 10, 11. Più facile!','','2 + 9 = 9 + 2 = 11'],
+    ['👣','Conto avanti nella sottrazione','Se i numeri sono vicini, conto da quello piccolo a quello grande: 13 − 11 → 12, 13: sono 2.','','13 − 11 = 2'],
+    ['🔁','Penso all\'addizione','15 − 8: quanto devo aggiungere a 8 per fare 15? 8 + 7 = 15, quindi 15 − 8 = 7.','','8 + 7 = 15 → 15 − 8 = 7'],
+    ['🧱','Le decine','40 + 30: sono 4 decine + 3 decine = 7 decine = 70. Con 46 + 7: 46 + 4 = 50, poi 50 + 3 = 53.','','40 + 30 = 70']];
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Calcolini</button></div><div class="card"><h2>💡 I trucchi per calcolare</h2></div>
+  ${T.map(([ic,n,t,v,ex])=>`<div class="card" style="display:grid;gap:6px"><b style="font-size:24px">${ic} ${n}</b><div>${t}</div>${v}<div style="font-size:28px;font-weight:800;color:var(--pri);text-align:center">${ex}</div></div>`).join('')}
+  <button class="btn pink" id="try">Proviamo! 🧠</button>`;
+  $('#bk').onclick=()=>go(scrCalcMenu);$('#try').onclick=()=>go(scrMental);
+}
+/* ===== CALCOLI IN COLONNA (guidati) ===== */
+function genColumn(op,dig){const lo=10**(dig-1),hi=10**dig-1;let a,b;
+  for(let g=0;g<100;g++){a=lo+R(hi-lo+1);b=lo+R(hi-lo+1);if(op==='-'&&b>a)[a,b]=[b,a];if(op==='+'&&a+b>999)continue;if(op==='-'&&a===b)continue;
+    const as=String(a).padStart(dig,'0'),bs=String(b).padStart(dig,'0');let need=false;for(let i=0;i<dig;i++){if(op==='+'?(+as[i]+ +bs[i]>9):(+as[i]<+bs[i]))need=true}
+    if(need||Math.random()<.25)return {a,b}}return {a,b}}
+function scrColumn(op,dig){const k=K();dig=dig||k.cdig||2;k.cdig=dig;save();
+  const {a,b}=genColumn(op,dig),n=dig,A=String(a).padStart(n,'0').split('').map(Number),B=String(b).padStart(n,'0').split('').map(Number);
+  const NAME=['unità','decine','centinaia'],SH=['u','da','h'];
+  let col=0,carry=Array(n+1).fill(0),top=[...A],borrowed=Array(n).fill(false),res=Array(n+1).fill(''),typed='',errs=0,msg='',msgCls='',done=false;
+  const sum=op==='+'?a+b:a-b;
+  function expected(){const c=n-1-col;if(op==='+'){const s=A[c]+B[c]+carry[c+1];return col===n-1?s:s%10}
+    return top[c]-B[c]+(borrowed[c]?10:0)}
+  function prepare(){const c=n-1-col;if(op==='-'&&top[c]+(borrowed[c]?10:0)<B[c]){borrowed[c]=true;let j=c-1,zeros=[];while(j>0&&top[j]===0){top[j]=9;zeros.push(j);j--}top[j]-=1;
+      msg=`${top[c]} è più piccolo di ${B[c]}: prendo in prestito 1 dalle ${NAME[n-1-j]}${zeros.length?' (lo 0 delle decine diventa 9)':''}. Il ${top[c]} diventa ${top[c]+10}.`;msgCls='info'}}
+  function prompt(){const c=n-1-col;if(op==='+')return `${NAME[col][0].toUpperCase()+NAME[col].slice(1)}: ${A[c]} + ${B[c]}${carry[c+1]?' + 1 di riporto':''} = ?`;
+    return `${NAME[col][0].toUpperCase()+NAME[col].slice(1)}: ${top[c]+(borrowed[c]?10:0)} − ${B[c]} = ?`}
+  function draw(){const cols=n+(op==='+'?1:0);
+    const cell=(v,cls='')=>`<span class="cc ${cls}">${v}</span>`;
+    const lead=op==='+'?1:0;
+    // ricostruisco in modo semplice: righe
+    const rows=[];
+    const carryRow=Array.from({length:cols},(_,j)=>{if(op!=='+')return '';const c=j-lead;/* riporto sopra la colonna c */return (c>=0&&c<n&&carry[c+1]&&(n-1-c)<=col)||(c===-1&&false)?'1':''});
+    const topRow=Array.from({length:cols},(_,j)=>{const c=j-lead;if(c<0)return '';if(op==='-'&&(borrowed[c]||top[c]!==A[c])){return `<s>${A[c]}</s><sup>${top[c]+(borrowed[c]?10:0)}</sup>`}return A[c]});
+    const botRow=Array.from({length:cols},(_,j)=>{const c=j-lead;return c<0?'':B[c]});
+    const resRow=Array.from({length:cols},(_,j)=>{const c=j-lead;const idx=op==='+'?j:c;const pos=cols-1-j;
+      if(pos===col&&!done)return `<span class="act">${typed===''?'?':typed}</span>`;return res[pos]??''});
+    const g=`<div class="cg" style="grid-template-columns:44px repeat(${cols},minmax(0,64px))">
+      <span></span>${Array.from({length:cols},(_,j)=>{const c=j-lead;return `<span class="cc lab">${c<0?'':SH[n-1-c]}</span>`}).join('')}
+      <span></span>${carryRow.map(v=>`<span class="cc car">${v}</span>`).join('')}
+      <span></span>${topRow.map(v=>`<span class="cc">${v}</span>`).join('')}
+      <span class="cc opx">${op==='+'?'+':'−'}</span>${botRow.map(v=>`<span class="cc">${v}</span>`).join('')}
+      <span class="line" style="grid-column:1/-1"></span>
+      <span></span>${resRow.map(v=>`<span class="cc res">${v}</span>`).join('')}</div>`;
+    app.innerHTML=`<div class="top"><button class="back" id="bk">← Calcolini</button><div class="chips">${[2,3].map(d=>`<button class="chip ${d===dig?'on':''}" data-dg="${d}">${d} cifre</button>`).join('')}</div></div>
+    <div class="game"><div class="qcol"><div class="card colcard">${g}</div>
+    ${done?`<div class="fb ok">🎉 Bravissima! ${a} ${op==='+'?'+':'−'} ${b} = ${sum}</div>`:`<div class="fb" style="background:var(--pri-2);color:var(--pri)">${prompt()}${msg?`<span class="help" style="color:${msgCls==='ko'?'var(--ko)':'var(--text)'}">${msg}</span>`:''}</div>`}</div>
+    <div class="icol">${done?`<button class="btn pink" id="new" style="width:100%">Nuovo calcolo →</button>`:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="del" data-d="del">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">OK</button></div>`}</div></div>`;
+    $('#bk').onclick=()=>go(scrCalcMenu);
+    app.querySelectorAll('[data-dg]').forEach(x=>x.onclick=()=>go(scrColumn,op,+x.dataset.dg));
+    const nw=$('#new');if(nw)nw.onclick=()=>go(scrColumn,op,dig);
+    app.querySelectorAll('.pad button').forEach(x=>x.onclick=()=>key(x.dataset.d));}
+  function key(d){if(done)return;if(d==='del')typed=typed.slice(0,-1);else if(d==='ok'){if(typed!=='')check();return}else if(typed.length<2)typed=(typed==='0'?'':typed)+d;draw()}
+  function check(){const c=n-1-col,ex=expected(),ok=+typed===ex||(op==='+'&&col===n-1&&ex>9&&+typed===ex%10);record((op==='+'?'col+':'col-')+dig,ok);beep(ok);
+    if(!ok){errs++;msgCls='ko';msg=op==='+'?`Non ancora: ${A[c]} + ${B[c]}${carry[c+1]?' + 1':''} = ${A[c]+B[c]+carry[c+1]}.${col<n-1&&A[c]+B[c]+carry[c+1]>9?` Scrivo ${(A[c]+B[c]+carry[c+1])%10} e riporto 1.`:''}`:`Non ancora: ${top[c]+(borrowed[c]?10:0)} − ${B[c]} = ${ex}.`;typed='';draw();return}
+    if(op==='+'){const s=A[c]+B[c]+carry[c+1];if(col===n-1){res[col]=String(s%10);if(s>9)res[col+1]='1'}else{res[col]=String(s%10);if(s>9){carry[c]=1;msg=`${s}: scrivo ${s%10} e riporto 1 alle ${NAME[col+1]}.`;msgCls='info'}else msg=''}}
+    else{res[col]=(col===n-1&&ex===0&&n>1)?'':String(ex);msg=''}
+    typed='';col++;
+    if(col>=n){done=true;for(let p=res.length-1;p>0;p--){if(res[p]===''||res[p]==='0')res[p]='';else break}giveStars(errs?2:3);confetti(50);draw();return}
+    prepare();draw()}
+  document.onkeydown=e=>{if(!app.querySelector('.pad'))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')};
+  prepare();draw();
 }
 
 /* ===== GIOCHI (originali) ===== */
