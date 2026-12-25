@@ -1,6 +1,6 @@
 /* Service Worker "Mate Stelle": l'app funziona anche senza internet.
    Quando aggiorni index.html cambia il numero di versione qui sotto. */
-const CACHE = "mate-stelle-v18";
+const CACHE = "mate-stelle-v19";
 const IMG_CACHE = "mate-stelle-img";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./favicon.svg", "./favicon-32.png", "./apple-touch-icon.png", "./unicorno-gloria.svg", "./avatar-gloria.svg",
   "./figurine/capretta.svg", "./figurine/coniglietto.svg", "./figurine/lupo-grigio.svg", "./figurine/lupo-marrone.svg", "./figurine/maialino.svg", "./figurine/orsa.svg", "./figurine/orso-forzuto.svg", "./figurine/panda.svg", "./figurine/pinguino.svg", "./figurine/riccio.svg", "./figurine/scoiattolo.svg", "./figurine/volpe.svg"];

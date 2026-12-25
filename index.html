@@ -358,7 +358,18 @@ function choicesFor(q){const s=new Set([q.ans]);const c=[q.ans+1,q.ans-1,q.ans+(
 /* ===== SCHERMATE ===== */
 let timerId=null;
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-let UPDATE_READY=false;
+let UPDATE_READY=false;const APP_VER=19;
+/* Pulsante "Aggiorna l'app": scarica l'ultima versione e ricarica. Progressi (localStorage) e foto (IndexedDB) non si toccano.
+   Senza internet non cancella niente: resta la versione salvata. */
+async function forceUpdate(btn,msg){btn.disabled=true;msg.textContent='Controllo…';let v=0;
+  try{if(navigator.onLine===false)throw 0;const r=await fetch('sw.js?_='+Date.now(),{cache:'no-store'});const t=await r.text();v=+((t.match(/mate-stelle-v(\d+)/)||[])[1]||0);if(!r.ok||!v)throw 0}
+  catch(e){btn.disabled=false;msg.textContent='📵 Serve internet per aggiornare. Intanto l\'app funziona con la versione salvata ('+APP_VER+').';return}
+  msg.textContent=v>APP_VER?'⬇️ Scarico la versione '+v+'…':'Ricarico la versione '+v+'…';
+  try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();
+      if(reg){const ch=new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,6000)});
+        await reg.update().catch(()=>{});if(reg.installing||reg.waiting)await ch}}}catch(e){}
+  try{sessionStorage.setItem('mate-resume','')}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('v',v+'-'+Date.now());location.replace(u.href)}
 function go(fn,...a){clearTimer();window.scrollTo(0,0);
   /* versione nuova pronta: si ricarica solo tornando al menu o alla scelta, mai durante una partita */
   if(UPDATE_READY&&(fn===scrHome||fn===scrWho)){try{sessionStorage.setItem('mate-resume',fn===scrHome&&ME?ME:'')}catch(e){}location.reload();return}
@@ -368,7 +379,9 @@ function scrWho(){ME=null;
   app.innerHTML=`<div style="text-align:center;margin-top:10px"><h1>Mate Stelle ⭐</h1><p class="muted" style="margin:4px 0 0">Chi si allena oggi?</p></div>
   <div class="who">${Object.entries(KIDS).map(([k,v])=>`<button class="kid ${k}" data-k="${k}"><span class="av">${v.av}</span>${v.n}<small>⭐ ${DB.kids[k].stars}</small></button>`).join('')}</div>
   <div class="foot"><button class="btn ghost small" id="b-par">👩‍👧‍👧 Area genitori</button></div>
-  <div class="foot"><button class="back" id="b-cred" style="font-size:14px;min-height:30px">Crediti delle foto (Wikimedia Commons)</button></div>`;
+  <div class="foot"><button class="back" id="b-cred" style="font-size:14px;min-height:30px">Crediti delle foto (Wikimedia Commons)</button></div>
+  <div class="foot"><button class="btn ghost small" id="b-upd">🔄 Aggiorna l'app</button><div class="muted" id="upd-msg" style="margin-top:6px">Versione ${APP_VER}</div></div>`;
+  $('#b-upd').onclick=()=>forceUpdate($('#b-upd'),$('#upd-msg'));
   app.querySelectorAll('.kid').forEach(b=>b.onclick=()=>{ME=b.dataset.k;go(scrPin)});
   $('#b-par').onclick=()=>go(scrParentGate);
   $('#b-cred').onclick=()=>go(scrCredits);
