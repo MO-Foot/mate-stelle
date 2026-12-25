@@ -184,6 +184,37 @@ input[type=text],textarea{font-family:inherit;font-size:18px;border:2px solid va
 .bub.bad{background:radial-gradient(circle at 30% 28%,#fff 0 12%,#ffb3b3 60%,#e04848)}
 .sky .uni{position:absolute;left:50%;bottom:-6px;margin-left:-30px;font-size:60px;line-height:1}
 .hearts{font-size:24px;letter-spacing:2px}
+/* concerto */
+.stage{position:relative;height:min(64vh,580px);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#4b2a8a,#17092e 70%);touch-action:manipulation}
+.stage .lights{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-evenly;z-index:2}
+.stage .lights i{width:26px;height:26px;border-radius:50%;background:#3a2a55;box-shadow:inset 0 0 0 3px rgba(255,255,255,.15);transition:all .2s}
+.stage .lights i.on{background:var(--c);box-shadow:0 0 18px 6px var(--c)}
+.stage.encore{background:radial-gradient(ellipse at 50% 0%,#ff5fa2,#4b2a8a 50%,#17092e 85%)}
+.stage .sq{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:3;background:#fff;color:var(--text);border-radius:16px;padding:4px 18px;font-size:clamp(28px,8vw,44px);font-weight:800;white-space:nowrap}
+.lane{position:absolute;top:0;bottom:0;width:33.33%;border-left:1px solid rgba(255,255,255,.08);background:linear-gradient(transparent,color-mix(in srgb,var(--c) 18%,transparent))}
+.stage .hit{position:absolute;left:0;right:0;bottom:56px;height:6px;background:rgba(255,255,255,.5);border-radius:3px}
+.note{position:absolute;top:112px;width:min(84px,24vw);height:min(84px,24vw);border-radius:50%;background:var(--c);color:#fff;font-size:30px;font-weight:800;box-shadow:0 0 0 4px rgba(255,255,255,.7),0 0 18px var(--c);z-index:1}
+.note.pop{opacity:0;transition:opacity .3s}.note.bad{background:#666;box-shadow:none}.note.good{box-shadow:0 0 0 6px #fff,0 0 30px #fff}
+/* corsa */
+.track{position:relative;height:200px;border-radius:24px;overflow:hidden;background:linear-gradient(#bfe7ff,#e9f6ff)}
+.track .sun{position:absolute;right:16px;top:10px;font-size:36px}
+.track .hills{position:absolute;left:-10%;right:-10%;bottom:30px;height:90px;background:radial-gradient(ellipse at 25% 100%,#9bd88a 0 45%,transparent 46%),radial-gradient(ellipse at 75% 100%,#7cc36a 0 40%,transparent 41%)}
+.track .ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#8bc34a 0 30px,#7cb342 30px 60px);animation:groundmv 1s linear infinite}
+@keyframes groundmv{to{background-position:60px 0}}
+.track .hero{position:absolute;left:12%;bottom:26px;width:96px;height:128px;object-fit:contain;border-radius:14px}
+.track .hero.jump{animation:jump .8s ease}.track .hero.bump{animation:shake .35s}
+@keyframes jump{40%{transform:translateY(-90px) rotate(-8deg)}}
+.track .obs{position:absolute;bottom:30px;font-size:54px;left:62%;transition:left .8s}
+.track .obs.in{animation:obsin .6s ease-out}.track .obs.out{left:-20%}
+@keyframes obsin{from{left:110%}}
+.prog2{position:absolute;left:12px;right:70px;top:14px;height:12px;background:rgba(255,255,255,.7);border-radius:99px;overflow:hidden}
+.prog2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cc36a,#1f8754);transition:width .5s}
+/* tombola */
+.cartella{display:grid;gap:6px;background:#fff6d6;padding:10px;border-radius:20px;border:4px solid #f5b400}
+.tcell{background:#fff;border-radius:12px;min-height:58px;font-size:26px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.tcell.on{background:#ff5fa2;color:#fff;box-shadow:inset 0 0 0 4px #fff,0 3px 0 #d63c80}
+#rc{grid-template-columns:repeat(3,1fr)}
+.tcell.bad{animation:shake .35s;background:var(--ko-2)}
 /* calcolini */
 .tfs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .tf{display:grid;grid-template-columns:repeat(5,22px);gap:3px;padding:5px;background:#fff;border-radius:10px;border:2px solid var(--line)}
@@ -237,7 +268,7 @@ async function idbDel(id){const db=await idb();return new Promise((res,rej)=>{co
 async function loadCustom(){try{CUSTOM=(await idbAll()).sort((a,b)=>a.ts-b.ts).map(x=>({id:x.id,th:x.th,g:x.g,local:x.data,custom:true,a:'',l:''}))}catch(e){CUSTOM=[]}}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=700,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 const THEMES={katseye:{n:'Katseye',ic:'💜'},kpop:{n:'K-pop',ic:'🎤'},masha:{n:'Masha e Orso',ic:'🐻'},bosco:{n:'Amici del bosco',ic:'🌲'}};
-const KIDS={minea:{n:'Minea',av:'🦄'},gloria:{n:'Gloria',av:'<img class="avi" src="unicorno-gloria.svg" alt="">'}};
+const KIDS={minea:{n:'Minea',av:'🦄'},gloria:{n:'Gloria',av:'<img class="avi" src="avatar-gloria.svg" alt="">'}};
 const PIN_ICONS=['🐻','🎤','⭐','🍓','🌈','🐱','🦄','🍦','🎀'];
 const OPS=['x0','x1','x2','x3','x4','x5','x6','x7','x8','x9','x10',':2',':3',':4',':5',':10'];
 const DEFAULT_OPS=['x0','x2','x4','x5',':2'];
@@ -681,9 +712,91 @@ function scrGamesMenu(){const k=K();
   <div class="menu">
     <button class="mi hot" id="g1"><span class="ic">🃏</span><b>Memory delle stelle</b><span>Trova le coppie calcolo–risultato</span></button>
     <button class="mi hot" id="g2"><span class="ic">🫧</span><b>Bolle dell'unicorno</b><span>Scoppia la bolla giusta! Record: ${k.bestB||0}</span></button>
+    <button class="mi hot" id="g3"><span class="ic">🎤</span><b>Concerto K-pop</b><span>Tocca la nota giusta a ritmo! Record: ${k.bestK||0}</span></button>
+    <button class="mi hot" id="g4"><span class="ic">🌲</span><b>Corsa nel bosco</b><span>Salta gli ostacoli, senza fretta</span></button>
+    <button class="mi hot" id="g5" style="grid-column:1/-1"><span class="ic">🎱</span><b>Tombola delle tabelline</b><span>Segna i risultati e fai cinquina!</span></button>
   </div>`;
-  $('#bk').onclick=()=>go(scrHome);$('#g1').onclick=()=>go(scrMemory);$('#g2').onclick=()=>go(scrBubbles);
+  $('#bk').onclick=()=>go(scrHome);$('#g1').onclick=()=>go(scrMemory);$('#g2').onclick=()=>go(scrBubbles);$('#g3').onclick=()=>go(scrConcert);$('#g4').onclick=()=>go(scrRun);$('#g5').onclick=()=>go(scrTombola);
 }
+function gameOverBox(icon,title,extra,stars,again){giveStars(stars);if(stars>=2)confetti();beep(true);
+  const o=document.createElement('div');o.className='overlay';o.innerHTML=`<div class="reveal"><div style="font-size:64px">${icon}</div><h2>${title}</h2>${extra||''}<p style="margin:0">Hai guadagnato <b>${stars} ⭐</b></p><div class="row" style="justify-content:center"><button class="btn" id="o-a">Ancora!</button><button class="btn ghost" id="o-b">Giochi</button></div></div>`;
+  document.body.appendChild(o);o.querySelector('#o-a').onclick=()=>{o.remove();go(again)};o.querySelector('#o-b').onclick=()=>{o.remove();go(scrGamesMenu)}}
+
+/* Concerto K-pop: le risposte scendono a ritmo su 3 corsie */
+function scrConcert(){const k=K(),pool=opsOf().flatMap(factsFor),N=20,LIGHTS=6;let n=0,ok=0,combo=0,best=0,speed=4200,raf=null,round=null,over=false,last=null;
+  const cols=['#ff5fa2','#a66bff','#3ec6ff'];
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Giochi</button><span class="pill" id="cn">🎵 1 / ${N}</span><span class="pill" id="cb">🔥 0</span></div>
+  <div class="stage" id="stage"><div class="lights" id="lights">${Array.from({length:LIGHTS},(_,i)=>`<i style="--c:${cols[i%3]}"></i>`).join('')}</div>
+    <div class="sq" id="sq">?</div>
+    ${[0,1,2].map(l=>`<div class="lane" style="left:${l*33.33}%;--c:${cols[l]}"></div>`).join('')}
+    <div class="hit"></div></div>`;
+  $('#bk').onclick=()=>{over=true;cancelAnimationFrame(raf);go(scrGamesMenu)};
+  const st=$('#stage');
+  function lights(){const on=Math.min(LIGHTS,combo);st.querySelectorAll('.lights i').forEach((e,i)=>e.classList.toggle('on',i<on));st.classList.toggle('encore',combo>=LIGHTS)}
+  function newRound(){if(over)return;if(n>=N)return end();st.querySelectorAll('.note').forEach(e=>e.remove());
+    const f=chooseFact(pool,last);last=f.key;const ans=resOf(f);$('#sq').textContent=txtOf(f,Math.random()<.5)+' = ?';$('#cn').textContent=`🎵 ${n+1} / ${N}`;
+    const opts=choicesFor({ans,f}).filter(v=>v!==ans).slice(0,2);opts.push(ans);const vals=shuffle(opts);
+    const notes=vals.map((v,l)=>{const b=document.createElement('button');b.className='note';b.style.left=(l*33.33+16.66)+'%';b.style.setProperty('--c',cols[l]);b.textContent=v;st.appendChild(b);
+      b.onclick=()=>{if(!round||round.done||over)return;round.done=true;if(v===ans){record(f.key,true);beep(true);ok++;combo++;best=Math.max(best,combo);b.classList.add('pop')}else{record(f.key,false);beep(false);combo=0;b.classList.add('bad');showAns()}
+        $('#cb').textContent='🔥 '+combo;lights();n++;speed=Math.max(2600,speed-60);setTimeout(newRound,v===ans?350:1100)};return b});
+    round={f,ans,notes,t0:performance.now(),done:false}}
+  function showAns(){$('#sq').textContent=txtOf(round.f)+' = '+round.ans;round.notes.forEach(b=>{if(+b.textContent===round.ans)b.classList.add('good')})}
+  function tick(now){if(over)return;if(round&&!round.done){const h=st.clientHeight-70;const t=(now-round.t0)/speed;round.notes.forEach(b=>b.style.transform=`translate(-50%,${t*h}px)`);
+      if(t>=1){round.done=true;record(round.f.key,false);combo=0;lights();$('#cb').textContent='🔥 0';showAns();beep(false);n++;setTimeout(newRound,1100)}}
+    raf=requestAnimationFrame(tick)}
+  function end(){over=true;cancelAnimationFrame(raf);const stars=Math.floor(ok/4)+(best>=LIGHTS?2:0);if(ok>(k.bestK||0))k.bestK=ok;save();
+    gameOverBox(ok>=16?'🎤':'🎶',`${ok} note giuste su ${N}!`,`<p style="margin:0">Serie più lunga: 🔥 ${best}${best>=LIGHTS?' · palco tutto acceso! +2 ⭐':''}</p>`,stars,scrConcert)}
+  newRound();raf=requestAnimationFrame(tick);
+}
+
+/* Corsa nel bosco: senza tempo, risposta giusta = salto */
+function scrRun(){const pool=opsOf().flatMap(factsFor),N=10,OBS=['🪵','🪨','🍄','🌵','🦔','🌲'];
+  const bosco=PREMI.filter(p=>p.th==='bosco');const k=K();const mine=bosco.filter(p=>k.cards.includes(p.id));const hero=pick(mine.length?mine:bosco);
+  let n=0,errs=0,q=null,last=null,busy=false;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Giochi</button><span class="pill" id="rn">🏁 0 / ${N}</span></div>
+  <div class="track" id="track"><div class="sun">☀️</div><div class="hills"></div><div class="prog2"><i id="pb"></i></div>
+    <img class="hero" id="hero" src="${hero.local}" alt="${esc(hero.g)}"><div class="obs" id="obs"></div><div class="ground"></div></div>
+  <div class="card q" style="padding:12px;min-height:0"><div class="text" id="rq" style="font-size:clamp(34px,9vw,56px)">?</div></div>
+  <div class="choices" id="rc"></div><div class="fb ko" id="rfb" hidden></div>`;
+  $('#bk').onclick=()=>go(scrGamesMenu);
+  function next(){if(n>=N)return finish();const f=chooseFact(pool,last);last=f.key;q={f,ans:resOf(f)};
+    $('#obs').textContent=pick(OBS);$('#obs').className='obs in';$('#rq').textContent=txtOf(f,Math.random()<.5)+' = ?';$('#rfb').hidden=true;
+    $('#rc').innerHTML=choicesFor({ans:q.ans,f}).filter(v=>v!==q.ans).slice(0,2).concat(q.ans).sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}</button>`).join('');
+    app.querySelectorAll('#rc button').forEach(b=>b.onclick=()=>answer(b,+b.dataset.v));busy=false}
+  function answer(b,v){if(busy)return;if(v===q.ans){busy=true;record(q.f.key,true);beep(true);b.style.background='var(--ok-2)';
+      const h=$('#hero');h.classList.remove('jump');void h.offsetWidth;h.classList.add('jump');$('#obs').className='obs out';n++;
+      $('#rn').textContent=`🏁 ${n} / ${N}`;$('#pb').style.width=(n*100/N)+'%';setTimeout(next,900)}
+    else{errs++;record(q.f.key,false);beep(false);b.disabled=true;b.style.opacity=.4;const h=$('#hero');h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump');
+      const s=makeQ(q.f);$('#rfb').hidden=false;$('#rfb').innerHTML=`Ops! Riprova 💪<span class="help">${s.help||''}</span>`}}
+  function finish(){gameOverBox('🏁',`${hero.g} è arrivato al traguardo!`,`<img src="${hero.local}" alt="" style="width:140px;margin:0 auto;border-radius:16px">${errs?'':'<p style="margin:0">Nessun inciampo! +1 ⭐</p>'}`,errs?3:4,scrRun)}
+  next();
+}
+
+/* Tombola delle tabelline */
+function scrTombola(){const pool=opsOf().flatMap(factsFor);const vals=[...new Set(pool.map(resOf))];
+  const cols=Math.max(3,Math.min(5,Math.floor(vals.length/3)));const card=shuffle(vals).slice(0,cols*3);const marked=new Set();let cinq=false,f=null,last=null,calls=0,errs=0,lock=false;
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← Giochi</button><span class="pill" id="tc">📢 0</span></div>
+  <div class="card q" style="padding:12px;min-height:0"><div class="muted" style="font-size:16px">Il numero estratto è…</div><div class="text" id="tq" style="font-size:clamp(34px,9vw,56px)">?</div></div>
+  <div class="cartella" style="grid-template-columns:repeat(${cols},1fr)">${card.map(v=>`<button class="tcell" data-v="${v}">${v}</button>`).join('')}</div>
+  <button class="btn ghost" id="none" style="width:100%">🙅 Non ce l'ho</button><div class="fb" id="tfb" hidden></div>`;
+  $('#bk').onclick=()=>go(scrGamesMenu);
+  function call(){lock=false;const want=Math.random()<.7;const rest=card.filter(v=>!marked.has(v));
+    let cand=pool.filter(x=>x.key!==last&&(want?rest.includes(resOf(x)):!card.includes(resOf(x))));if(!cand.length)cand=pool.filter(x=>rest.includes(resOf(x)));
+    f=chooseFact(cand,last);last=f.key;calls++;$('#tc').textContent='📢 '+calls;$('#tq').textContent=txtOf(f,Math.random()<.5);}
+  function fb(cls,html){const e=$('#tfb');e.hidden=false;e.className='fb '+cls;e.innerHTML=html}
+  function rowsDone(){let r=0;for(let i=0;i<3;i++){if(card.slice(i*cols,i*cols+cols).every(v=>marked.has(v)))r++}return r}
+  function after(){if(marked.size===card.length){return gameOverBox('🎉','TOMBOLA!',`<p style="margin:0">In ${calls} estrazioni${errs?'':' senza errori'}.</p>`,errs?5:6,scrTombola)}
+    if(!cinq&&rowsDone()>0){cinq=true;confetti(60);giveStars(2);fb('ok','🎊 CINQUINA! +2 ⭐ Ora continua per fare tombola!')}
+    setTimeout(call,700)}
+  app.querySelectorAll('.tcell').forEach(b=>b.onclick=()=>{if(lock)return;const v=+b.dataset.v,ans=resOf(f);if(marked.has(v))return;
+    if(v===ans){lock=true;record(f.key,true);beep(true);marked.add(v);b.classList.add('on');if(!cinq||rowsDone()===0)$('#tfb').hidden=true;after()}
+    else{errs++;record(f.key,false);beep(false);b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');fb('ko',`${txtOf(f)} non fa ${v}. Riprova!`)}});
+  $('#none').onclick=()=>{if(lock)return;const ans=resOf(f);
+    if(card.includes(ans)&&!marked.has(ans)){errs++;record(f.key,false);beep(false);fb('ko',`Ce l'hai! ${txtOf(f)} = ${ans}. Cercalo sulla cartella.`)}
+    else{lock=true;record(f.key,true);beep(true);fb('ok',`Giusto, ${txtOf(f)} = ${ans} e non è sulla tua cartella.`);setTimeout(call,900)}};
+  call();
+}
+
 function scrMemory(){const facts=pickDistinct(6);let cards=shuffle(facts.flatMap((f,i)=>[{i,t:txtOf(f)},{i,t:String(resOf(f))}]));
   let open=[],got=0,moves=0,busy=false;
   app.innerHTML=`<div class="top"><button class="back" id="bk">← Giochi</button><span class="pill" id="mv">Mosse: 0</span></div>
