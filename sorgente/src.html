@@ -358,7 +358,11 @@ function choicesFor(q){const s=new Set([q.ans]);const c=[q.ans+1,q.ans-1,q.ans+(
 /* ===== SCHERMATE ===== */
 let timerId=null;
 function clearTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-function go(fn,...a){clearTimer();window.scrollTo(0,0);fn(...a)}
+let UPDATE_READY=false;
+function go(fn,...a){clearTimer();window.scrollTo(0,0);
+  /* versione nuova pronta: si ricarica solo tornando al menu o alla scelta, mai durante una partita */
+  if(UPDATE_READY&&(fn===scrHome||fn===scrWho)){try{sessionStorage.setItem('mate-resume',fn===scrHome&&ME?ME:'')}catch(e){}location.reload();return}
+  fn(...a)}
 
 function scrWho(){ME=null;
   app.innerHTML=`<div style="text-align:center;margin-top:10px"><h1>Mate Stelle ⭐</h1><p class="muted" style="margin:4px 0 0">Chi si allena oggi?</p></div>
@@ -959,8 +963,18 @@ function scrParent(){
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del;await idbDel(id);for(const k in DB.kids){DB.kids[k].cards=DB.kids[k].cards.filter(c=>c!==id)}save();await loadCustom();scrParent()});
 }
 
-Promise.all([loadCustom(),loadSiteFoto()]).finally(()=>scrWho());
-if('serviceWorker' in navigator && location.protocol==='https:' && !/claude|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+Promise.all([loadCustom(),loadSiteFoto()]).finally(()=>{let r='';try{r=sessionStorage.getItem('mate-resume')||'';sessionStorage.removeItem('mate-resume')}catch(e){}
+  if(r&&KIDS[r]&&DB.kids[r].pin){ME=r;scrHome()}else scrWho()});
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost') && !/claude|anthropic/.test(location.hostname)){
+  const hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const check=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+    setInterval(check,15*60*1000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW)return;UPDATE_READY=true;
+    const s=app.querySelector('.who,.hello');if(s)go(ME?scrHome:scrWho)});
+}
 </script>
 </body>
 </html>

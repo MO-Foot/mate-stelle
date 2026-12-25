@@ -1,6 +1,6 @@
 /* Service Worker "Mate Stelle": l'app funziona anche senza internet.
    Quando aggiorni index.html cambia il numero di versione qui sotto. */
-const CACHE = "mate-stelle-v16";
+const CACHE = "mate-stelle-v17";
 const IMG_CACHE = "mate-stelle-img";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./favicon.svg", "./favicon-32.png", "./apple-touch-icon.png", "./unicorno-gloria.svg", "./avatar-gloria.svg",
   "./figurine/capretta.svg", "./figurine/coniglietto.svg", "./figurine/lupo-grigio.svg", "./figurine/lupo-marrone.svg", "./figurine/maialino.svg", "./figurine/orsa.svg", "./figurine/orso-forzuto.svg", "./figurine/panda.svg", "./figurine/pinguino.svg", "./figurine/riccio.svg", "./figurine/scoiattolo.svg", "./figurine/volpe.svg"];
@@ -27,13 +27,17 @@ self.addEventListener("fetch", e => {
     }));
     return;
   }
-  // App e font: prova la rete, se manca usa la copia salvata.
-  // Per i file dell'app chiedo sempre la versione nuova (senza cache del browser), così gli aggiornamenti arrivano subito.
-  const net = url.origin === location.origin ? fetch(url.href, { cache: "no-cache" }) : fetch(e.request);
+  // File dell'app: sempre dalla rete con un parametro sempre diverso, così né il browser né la rete di GitHub
+  // (che tiene le copie per 10 minuti) possono dare una versione vecchia. Senza internet: la copia salvata.
+  let net;
+  if (url.origin === location.origin) {
+    const fresh = new URL(url.href); fresh.searchParams.set("_", Date.now());
+    net = fetch(fresh.href, { cache: "no-store" });
+  } else net = fetch(e.request);
   e.respondWith(net.then(res => {
     if (res.ok && (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname))) {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
     }
     return res;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html"))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./index.html"))));
 });
